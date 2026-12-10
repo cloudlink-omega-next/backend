@@ -2,10 +2,12 @@ module github.com/cloudlink-omega/backend
 
 go 1.24.1
 
+// The upstream modules are vendored in-tree under deps/ because the backend was
+// written against newer local versions of them than anything published.
 replace (
-	github.com/cloudlink-omega/accounts => ../accounts
-	github.com/cloudlink-omega/signaling => ../signaling
-	github.com/cloudlink-omega/storage => ../storage
+	github.com/cloudlink-omega/accounts => ./deps/accounts
+	github.com/cloudlink-omega/signaling => ./deps/signaling
+	github.com/cloudlink-omega/storage => ./deps/storage
 )
 
 require (

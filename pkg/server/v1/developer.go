@@ -737,23 +737,23 @@ func (a *APIv1) GetMyDeveloperGames(c *fiber.Ctx) error {
 		}
 
 		for _, game := range a.Database.GetGamesForDeveloper(developer.ID) {
-		status := "pending"
-		if game.State.Read(constants.GAME_WAS_REJECTED) {
-			status = "rejected"
-		} else if game.State.Read(constants.GAME_IS_ACTIVE) && !game.State.Read(constants.GAME_IS_VERIFIED) {
-			status = "private"
-		} else if game.State.Read(constants.GAME_IS_ACTIVE) && game.State.Read(constants.GAME_IS_VERIFIED) {
-			status = "published"
-		}
-
-		features := []string{}
-		for _, feature := range game.Features {
-			if feature != nil {
-				features = append(features, feature.ID)
+			status := "pending"
+			if game.State.Read(constants.GAME_WAS_REJECTED) {
+				status = "rejected"
+			} else if game.State.Read(constants.GAME_IS_ACTIVE) && !game.State.Read(constants.GAME_IS_VERIFIED) {
+				status = "private"
+			} else if game.State.Read(constants.GAME_IS_ACTIVE) && game.State.Read(constants.GAME_IS_VERIFIED) {
+				status = "published"
 			}
-		}
 
-		entry.Games = append(entry.Games, &game_entry{
+			features := []string{}
+			for _, feature := range game.Features {
+				if feature != nil {
+					features = append(features, feature.ID)
+				}
+			}
+
+			entry.Games = append(entry.Games, &game_entry{
 				ID:          game.ID,
 				Name:        game.Name,
 				Description: game.Description,

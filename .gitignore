@@ -50,3 +50,10 @@ hosted/
 *.log
 server_log.txt
 log.txt
+
+# Node / Composer build
+node_modules/
+dist/
+.cache/
+.prisma-composer/
+.alchemy/

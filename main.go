@@ -34,9 +34,11 @@ func main() {
 	var email_port int
 	var https_mode, use_email, turn_only, enforce_https, enable_google, enable_github, enable_discord bool
 
-	// Load environment variables
+	// Load environment variables from a local .env file when one is present.
+	// On platforms that provide the environment themselves (e.g. Prisma
+	// Compute) there is no .env file, so a missing one is not an error.
 	if err := godotenv.Load(); err != nil {
-		panic(err)
+		log.Warn("No .env file found; continuing with the environment as provided.")
 	}
 
 	// Read flags from environment

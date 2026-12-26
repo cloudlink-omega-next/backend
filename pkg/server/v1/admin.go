@@ -34,9 +34,9 @@ func (a *APIv1) GetAdminOverview(c *fiber.Ctx) error {
 	a.Database.DB.Model(&types.DeveloperGame{}).Where("state >= ?", bitfield_bitfield).Count(&publishedGames)
 
 	data := map[string]any{
-		"registered_users":        registeredUsers,
-		"active_sessions":         activeSessions,
-		"active_lobbies":          0,
+		"registered_users":         registeredUsers,
+		"active_sessions":          activeSessions,
+		"active_lobbies":           0,
 		"active_voice_connections": 0,
 		"published_games":          publishedGames,
 	}
@@ -401,14 +401,14 @@ func (a *APIv1) GetAdminReports(c *fiber.Ctx) error {
 		}
 
 		reportList = append(reportList, map[string]any{
-			"id":                  report.ID,
-			"user_id":             report.UserID,
-			"reporter_username":   reporterName,
-			"reported_username":   reportedName,
-			"submitted_user_id":   report.SubmittedUserID,
-			"report_type":         reportTag,
-			"details":             report.Details,
-			"created_at":          report.CreatedAt.Format("2006-01-02T15:04:05Z"),
+			"id":                report.ID,
+			"user_id":           report.UserID,
+			"reporter_username": reporterName,
+			"reported_username": reportedName,
+			"submitted_user_id": report.SubmittedUserID,
+			"report_type":       reportTag,
+			"details":           report.Details,
+			"created_at":        report.CreatedAt.Format("2006-01-02T15:04:05Z"),
 		})
 	}
 
@@ -553,8 +553,8 @@ func (a *APIv1) GetAdminStorage(c *fiber.Ctx) error {
 
 	data := map[string]any{
 		"total_hosted_games": totalGames,
-		"total_cloud_saves": totalSaves,
-		"total_images":      totalImages,
+		"total_cloud_saves":  totalSaves,
+		"total_images":       totalImages,
 	}
 
 	return APIResult(c, fiber.StatusOK, "OK", data)
@@ -1023,15 +1023,15 @@ func (a *APIv1) AdminGetUserCloudSaves(c *fiber.Ctx) error {
 		}
 
 		saves = append(saves, map[string]any{
-			"user_id": row.UserID,
-			"username": row.Username,
-			"save_slot": row.SaveSlot,
-			"save_data": saveData,
-			"updated_at": row.UpdatedAt,
-			"developer_game_id": row.DeveloperGameID,
+			"user_id":             row.UserID,
+			"username":            row.Username,
+			"save_slot":           row.SaveSlot,
+			"save_data":           saveData,
+			"updated_at":          row.UpdatedAt,
+			"developer_game_id":   row.DeveloperGameID,
 			"developer_game_name": row.DeveloperGameName,
-			"game_description": row.GameDescription,
-			"thumbnail_link": row.ThumbnailLink,
+			"game_description":    row.GameDescription,
+			"thumbnail_link":      row.ThumbnailLink,
 		})
 	}
 
@@ -1044,15 +1044,15 @@ func (a *APIv1) AdminGetAllCloudSaves(c *fiber.Ctx) error {
 	}
 
 	type cloudSaveRow struct {
-		UserID          string
-		Username        string
-		SaveSlot        uint8
-		SaveData        string
-		UpdatedAt       time.Time
-		DeveloperGameID string
+		UserID            string
+		Username          string
+		SaveSlot          uint8
+		SaveData          string
+		UpdatedAt         time.Time
+		DeveloperGameID   string
 		DeveloperGameName string
-		GameDescription string
-		ThumbnailLink   string
+		GameDescription   string
+		ThumbnailLink     string
 	}
 
 	var rows []cloudSaveRow
@@ -1092,15 +1092,15 @@ func (a *APIv1) AdminGetAllCloudSaves(c *fiber.Ctx) error {
 		}
 
 		saves = append(saves, map[string]any{
-			"user_id": row.UserID,
-			"username": row.Username,
-			"save_slot": row.SaveSlot,
-			"save_data": saveData,
-			"updated_at": row.UpdatedAt,
-			"developer_game_id": row.DeveloperGameID,
+			"user_id":             row.UserID,
+			"username":            row.Username,
+			"save_slot":           row.SaveSlot,
+			"save_data":           saveData,
+			"updated_at":          row.UpdatedAt,
+			"developer_game_id":   row.DeveloperGameID,
 			"developer_game_name": row.DeveloperGameName,
-			"game_description": row.GameDescription,
-			"thumbnail_link": row.ThumbnailLink,
+			"game_description":    row.GameDescription,
+			"thumbnail_link":      row.ThumbnailLink,
 		})
 	}
 

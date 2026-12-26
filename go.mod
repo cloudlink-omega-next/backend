@@ -2,10 +2,12 @@ module github.com/cloudlink-omega/backend
 
 go 1.24.1
 
+// The upstream modules are vendored in-tree under deps/ because the backend was
+// written against newer local versions of them than anything published.
 replace (
-	github.com/cloudlink-omega/accounts => ../accounts
-	github.com/cloudlink-omega/signaling => ../signaling
-	github.com/cloudlink-omega/storage => ../storage
+	github.com/cloudlink-omega/accounts => ./deps/accounts
+	github.com/cloudlink-omega/signaling => ./deps/signaling
+	github.com/cloudlink-omega/storage => ./deps/storage
 )
 
 require (
@@ -13,7 +15,7 @@ require (
 	github.com/cloudlink-omega/signaling v0.0.0-00010101000000-000000000000
 	github.com/cloudlink-omega/storage v0.0.0-00010101000000-000000000000
 	github.com/goccy/go-json v0.10.5
-	github.com/gofiber/fiber/v2 v2.52.8
+	github.com/gofiber/fiber/v2 v2.52.14
 	github.com/gofiber/template/html/v2 v2.1.3
 	github.com/joho/godotenv v1.5.1
 	github.com/microcosm-cc/bluemonday v1.0.27

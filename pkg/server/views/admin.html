@@ -69,6 +69,14 @@
           </a>
         </li>
         <li class="block px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 hover:bg-red-400 dark:hover:bg-red-400 hover:text-white hover:font-bold dark:text-white transition-all duration-200">
+          <a href="#" data-tab="mod_review">
+            <div class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package-search"><path d="m21 21-3.5-3.5"/><path d="M10 22 2.5 18V6L10 2l7.5 4v3"/><path d="M2.5 6 10 10l7.5-4"/><path d="M10 10v9"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>
+              <span data-i18n="admin_mod_review">Mod Review</span>
+            </div>
+          </a>
+        </li>
+        <li class="block px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 hover:bg-red-400 dark:hover:bg-red-400 hover:text-white hover:font-bold dark:text-white transition-all duration-200">
           <a href="#" data-tab="settings">
             <div class="flex items-center gap-3">
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cog"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 1 0 0 4Z"/><path d="M12 2v2"/><path d="M12 22v-2"/><path d="m17 20.66-1-1.73"/><path d="M11 10.27 7 3.34"/><path d="m20.66 17-1.73-1"/><path d="m3.34 7 1.73 1"/><path d="M14 12h8"/><path d="M2 12h2"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m17 3.34-1 1.73"/><path d="m11 13.73-4 6.93"/></svg>
@@ -252,6 +260,52 @@
           </table>
         </div>
         <p id="games-status" class="mt-3 text-sm text-gray-600 dark:text-gray-300"></p>
+      </div>
+    </div>
+
+    <!-- Mod Review Tab -->
+    <div id="tab-mod_review" class="admin-tab hidden">
+      <div class="bg-white dark:bg-gray-800 p-4 rounded shadow mb-6">
+        <h2 class="text-xl font-semibold text-gray-700 dark:text-white mb-4" data-i18n="admin_mod_reports">Mod Reports</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b">
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_game">Game</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_name">Mod</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_reporter">Reporter</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_reason">Reason</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_details">Details</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_report_created">Created</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_report_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mod-reports-tab-body">
+              <tr><td class="px-4 py-2" colspan="7" data-i18n="admin_loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="mod-reports-status" class="mt-3 text-sm text-gray-600 dark:text-gray-300"></p>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 p-4 rounded shadow">
+        <h2 class="text-xl font-semibold text-gray-700 dark:text-white mb-4" data-i18n="admin_mod_removed">Removed Mods</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b">
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_game">Game</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_name">Mod</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_reason">Reason</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_mod_updated">Updated</th>
+                <th class="px-4 py-2 text-gray-600 dark:text-white font-semibold" data-i18n="admin_report_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mod-removed-tab-body">
+              <tr><td class="px-4 py-2" colspan="5" data-i18n="admin_loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -904,6 +958,112 @@
     reviewGame(id, 'reject');
   };
 
+  function tr(key, fallback) {
+    return typeof t === 'function' ? t(key) : fallback;
+  }
+
+  function modReportActions(report) {
+    if (report.status !== 'pending') {
+      return '<span class="text-gray-500">' + escapeHtml(report.status || '') + '</span>';
+    }
+    return '<button class="px-2 py-1 bg-red-500 text-white rounded text-sm mr-1" onclick="modReviewResolve(\'' + escapeHtml(report.id) + '\',\'remove\')">' + escapeHtml(tr('admin_mod_remove', 'Remove')) + '</button>' +
+      '<button class="px-2 py-1 bg-gray-500 text-white rounded text-sm" onclick="modReviewResolve(\'' + escapeHtml(report.id) + '\',\'dismiss\')">' + escapeHtml(tr('admin_mod_dismiss', 'Dismiss')) + '</button>';
+  }
+
+  function renderModReports(reports) {
+    var tbody = document.getElementById('mod-reports-tab-body');
+    if (!tbody) return;
+    if (!Array.isArray(reports) || reports.length === 0) {
+      tbody.innerHTML = '<tr><td class="px-4 py-2" colspan="7">' + escapeHtml(tr('admin_mod_no_reports', 'No pending mod reports.')) + '</td></tr>';
+      return;
+    }
+    var html = '';
+    reports.forEach(function(report) {
+      html += '<tr class="border-b hover:bg-gray-100 dark:hover:bg-gray-700">';
+      html += '<td class="px-4 py-2">' + escapeHtml(report.game_name || report.game_id || '') + '</td>';
+      html += '<td class="px-4 py-2">' + escapeHtml(report.mod_name || report.mod_id || '') + '</td>';
+      html += '<td class="px-4 py-2">' + escapeHtml(report.reporter || '') + '</td>';
+      html += '<td class="px-4 py-2">' + escapeHtml(report.reason || '') + '</td>';
+      html += '<td class="px-4 py-2 max-w-xs truncate" title="' + escapeHtml(report.details || '') + '">' + escapeHtml(report.details || '') + '</td>';
+      html += '<td class="px-4 py-2">' + escapeHtml(report.created_at || '') + '</td>';
+      html += '<td class="px-4 py-2">' + modReportActions(report) + '</td>';
+      html += '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  function loadModReports() {
+    var status = document.getElementById('mod-reports-status');
+    if (status) status.textContent = '';
+    apiGet('/api/v1/admin/mods/reports?status=pending').then(function(res) {
+      if (res.status === 200 && res.data && Array.isArray(res.data.reports)) {
+        renderModReports(res.data.reports);
+        return;
+      }
+      if (status) status.textContent = tr('admin_mod_reports_failed', 'Failed to load mod reports.');
+    });
+  }
+
+  function renderRemovedMods(mods) {
+    var tbody = document.getElementById('mod-removed-tab-body');
+    if (!tbody) return;
+    if (!Array.isArray(mods) || mods.length === 0) {
+      tbody.innerHTML = '<tr><td class="px-4 py-2" colspan="5">' + escapeHtml(tr('admin_mod_no_removed', 'No removed mods.')) + '</td></tr>';
+      return;
+    }
+    var html = '';
+    mods.forEach(function(mod) {
+      html += '<tr class="border-b hover:bg-gray-100 dark:hover:bg-gray-700">';
+      html += '<td class="px-4 py-2">' + escapeHtml(mod.game_name || mod.game_id || '') + '</td>';
+      html += '<td class="px-4 py-2">' + escapeHtml(mod.mod_name || mod.mod_id || '') + '</td>';
+      html += '<td class="px-4 py-2 max-w-xs truncate" title="' + escapeHtml(mod.reason || '') + '">' + escapeHtml(mod.reason || '') + '</td>';
+      html += '<td class="px-4 py-2">' + escapeHtml(mod.updated_at || '') + '</td>';
+      html += '<td class="px-4 py-2"><button class="px-2 py-1 bg-green-500 text-white rounded text-sm" onclick="restoreMod(\'' + escapeHtml(mod.game_id) + '\',\'' + escapeHtml(mod.mod_id) + '\')">' + escapeHtml(tr('admin_mod_restore', 'Restore')) + '</button></td>';
+      html += '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  function loadRemovedMods() {
+    apiGet('/api/v1/admin/mods/removed').then(function(res) {
+      if (res.status === 200 && res.data && Array.isArray(res.data.mods)) {
+        renderRemovedMods(res.data.mods);
+        return;
+      }
+      var tbody = document.getElementById('mod-removed-tab-body');
+      if (tbody) {
+        tbody.innerHTML = '<tr><td class="px-4 py-2" colspan="5">' + escapeHtml(tr('admin_mod_removed_failed', 'Failed to load removed mods.')) + '</td></tr>';
+      }
+    });
+  }
+
+  window.modReviewResolve = function(id, action) {
+    var reason = '';
+    if (action === 'remove') {
+      reason = window.prompt(tr('admin_mod_remove_reason_prompt', 'Reason for removal (optional):'), '') || '';
+    }
+    apiPost('/api/v1/admin/mods/reports/' + encodeURIComponent(id) + '/resolve', { action: action, reason: reason }).then(function(res) {
+      if (res.status === 200) {
+        alert(tr('admin_mod_resolved', 'Moderation action applied.'));
+        loadModReports();
+        loadRemovedMods();
+      } else {
+        alert(tr('admin_mod_resolve_failed', 'Failed to apply moderation action: ') + (res.data && res.data.error ? res.data.error : res.status));
+      }
+    });
+  };
+
+  window.restoreMod = function(gameId, modId) {
+    apiPost('/api/v1/admin/mods/' + encodeURIComponent(gameId) + '/' + encodeURIComponent(modId) + '/restore', {}).then(function(res) {
+      if (res.status === 200) {
+        alert(tr('admin_mod_restored', 'Mod restored.'));
+        loadRemovedMods();
+      } else {
+        alert(tr('admin_mod_restore_failed', 'Failed to restore mod: ') + (res.data && res.data.error ? res.data.error : res.status));
+      }
+    });
+  };
+
   document.querySelectorAll('[data-tab]').forEach(function(link) {
     link.addEventListener('click', function(e) {
       e.preventDefault();
@@ -914,6 +1074,10 @@
       if (tab === 'accounts') loadAccounts();
       if (tab === 'reports') loadReports();
       if (tab === 'games') loadGames();
+      if (tab === 'mod_review') {
+        loadModReports();
+        loadRemovedMods();
+      }
       if (tab === 'game_management') loadGameManagement();
       if (tab === 'cloud_saves') loadCloudSaves();
       if (tab === 'storage') loadStorage();

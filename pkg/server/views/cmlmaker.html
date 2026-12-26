@@ -1,0 +1,1870 @@
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+	<div class="mb-6">
+		<h1 class="text-3xl font-bold text-gray-800 dark:text-white" data-i18n="cmlmaker_title">CMLMaker</h1>
+		<p class="text-gray-600 dark:text-gray-300 mt-2" data-i18n="cmlmaker_subtitle">
+			Build a CML mod from simple blocks, preview the generated files, then download or publish it to your game.
+		</p>
+	</div>
+
+	<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+		<!-- Left: metadata + blocks -->
+		<div class="space-y-6">
+			<section class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow">
+				<h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4" data-i18n="cmlmaker_meta">Mod Info</h2>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<div>
+						<label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1" for="metaId" data-i18n="cmlmaker_id">Mod ID</label>
+						<input id="metaId" type="text" maxlength="64" value="my-mod"
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white">
+						<p class="text-xs text-gray-500 dark:text-gray-400 mt-1" data-i18n="cmlmaker_id_hint">Used as the mod folder name. Letters, numbers, - and _ are recommended.</p>
+					</div>
+					<div>
+						<label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1" for="metaName" data-i18n="cmlmaker_name">Display Name</label>
+						<input id="metaName" type="text" maxlength="100" value="My Mod"
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white">
+					</div>
+					<div>
+						<label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1" for="metaVersion" data-i18n="cmlmaker_version">Version</label>
+						<input id="metaVersion" type="text" maxlength="32" value="1.0.0"
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white">
+					</div>
+					<div>
+						<label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1" for="metaAuthor" data-i18n="cmlmaker_author">Author</label>
+						<input id="metaAuthor" type="text" maxlength="100" value=""
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white">
+					</div>
+					<div class="sm:col-span-2">
+						<label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1" for="metaDescription" data-i18n="cmlmaker_description">Description</label>
+						<textarea id="metaDescription" rows="2" maxlength="300"
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white"></textarea>
+					</div>
+					<div>
+						<label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1" for="metaOrder" data-i18n="cmlmaker_order">Load Order</label>
+						<input id="metaOrder" type="number" value="100"
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white">
+					</div>
+				</div>
+				<p id="idError" class="hidden mt-3 text-sm font-semibold text-red-500"></p>
+			</section>
+
+			<section class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow">
+				<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+					<h2 class="text-xl font-semibold text-gray-800 dark:text-white" data-i18n="cmlmaker_blocks">Behavior Blocks</h2>
+					<div class="flex items-center gap-2">
+						<div class="inline-flex rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 overflow-hidden">
+							<button id="modeSimple" type="button" data-mode="simple"
+								class="maker-mode px-3 py-1.5 text-sm font-semibold"
+								data-i18n="cmlmaker_mode_simple">Simple blocks</button>
+							<button id="modeBlocks" type="button" data-mode="blocks"
+								class="maker-mode px-3 py-1.5 text-sm font-semibold"
+								data-i18n="cmlmaker_mode_blocks">Block editor</button>
+						</div>
+						<button id="addBlock" type="button"
+							class="px-4 py-2 rounded-xl bg-red-400 text-white font-bold hover:bg-red-500 transition-all duration-200"
+							data-i18n="cmlmaker_add_block">Add Block</button>
+					</div>
+				</div>
+				<p id="blockEmpty" class="text-sm text-gray-500 dark:text-gray-400" data-i18n="cmlmaker_no_blocks">
+					No blocks yet. Add a block to describe what the mod should do.
+				</p>
+				<div id="blockList" class="space-y-3"></div>
+				<div id="blocklyWrap" class="hidden">
+					<p id="blocklyStatus" class="text-sm text-gray-500 dark:text-gray-400 mb-2" data-i18n="cmlmaker_blockly_hint">
+						Drag blocks from the toolbox into the canvas. The main.js preview updates as you build.
+					</p>
+					<div id="blocklyHost" class="rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 overflow-hidden"
+						style="height:640px;width:100%;"></div>
+					<div class="flex justify-end mt-2">
+						<button id="blocklyClear" type="button"
+							class="px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-600 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-200 dark:hover:bg-gray-600"
+							data-i18n="cmlmaker_blockly_clear">Clear workspace</button>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<!-- Right: preview + actions -->
+		<div class="space-y-6">
+			<section class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow">
+				<div class="flex items-center gap-2 mb-4">
+					<h2 class="text-xl font-semibold text-gray-800 dark:text-white flex-1" data-i18n="cmlmaker_preview">Preview</h2>
+					<button type="button" data-tab="manifest"
+						class="maker-tab px-3 py-1.5 rounded-lg text-sm font-semibold ring-1 ring-inset ring-gray-300 dark:ring-gray-600"
+						data-i18n="cmlmaker_tab_manifest">mod.json</button>
+					<button type="button" data-tab="script"
+						class="maker-tab px-3 py-1.5 rounded-lg text-sm font-semibold ring-1 ring-inset ring-gray-300 dark:ring-gray-600"
+						data-i18n="cmlmaker_tab_script">main.js</button>
+				</div>
+				<pre id="preview" class="bg-gray-900 text-gray-100 text-xs rounded-xl p-4 overflow-auto" style="max-height:520px;white-space:pre;"></pre>
+			</section>
+
+			<section class="bg-white dark:bg-gray-800 p-5 rounded-xl shadow space-y-4">
+				<h2 class="text-xl font-semibold text-gray-800 dark:text-white" data-i18n="cmlmaker_actions">Export</h2>
+
+				<div class="flex flex-wrap gap-3">
+					<button id="downloadZip" type="button"
+						class="px-4 py-2 rounded-xl bg-red-400 text-white font-bold hover:bg-red-500 transition-all duration-200"
+						data-i18n="cmlmaker_download">Download .zip</button>
+					<button id="copyPreview" type="button"
+						class="px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200"
+						data-i18n="cmlmaker_copy">Copy current file</button>
+				</div>
+
+				<div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+					<h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2" data-i18n="cmlmaker_project_section">Project file</h3>
+					<p class="text-xs text-gray-500 dark:text-gray-400 mb-2" data-i18n="cmlmaker_project_hint">
+						Save the whole editor state (info, blocks and block workspace) to a .cmlproj.json file, and restore it later.
+					</p>
+					<div class="flex flex-wrap gap-3">
+						<button id="exportProject" type="button"
+							class="px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200"
+							data-i18n="cmlmaker_export_project">Export project</button>
+						<button id="importProject" type="button"
+							class="px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white font-bold hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200"
+							data-i18n="cmlmaker_import_project">Import project</button>
+						<input id="importFile" type="file" accept=".json,application/json" class="hidden">
+					</div>
+				</div>
+
+				<div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+					<h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-2" data-i18n="cmlmaker_publish">Publish to a game</h3>
+
+					<p id="makerLoginHint" class="hidden text-sm text-gray-500 dark:text-gray-400" data-i18n="cmlmaker_login_hint">
+						Sign in and join a developer account to publish mods directly from this page.
+					</p>
+
+					<div id="makerUploadArea" class="hidden space-y-3">
+						<select id="uploadGame"
+							class="w-full px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-50 dark:bg-gray-700 dark:text-white">
+							<option value="" data-i18n="cmlmaker_select_game">Select a game...</option>
+						</select>
+						<p id="makerNoGames" class="hidden text-sm text-gray-500 dark:text-gray-400" data-i18n="cmlmaker_no_games">
+							No games were found under your developer accounts.
+						</p>
+						<button id="uploadZip" type="button"
+							class="px-4 py-2 rounded-xl bg-green-500 text-white font-bold hover:bg-green-600 transition-all duration-200"
+							data-i18n="cmlmaker_upload">Upload to game</button>
+					</div>
+				</div>
+
+				<div id="makerAlert" class="hidden px-4 py-3 rounded-xl text-sm font-semibold"></div>
+			</section>
+		</div>
+	</div>
+</div>
+
+<script>
+	(function () {
+		'use strict';
+
+		var LOGGED_IN = {{ if .LoggedIn }}true{{ else }}false{{ end }};
+		var uid = 0;
+		var blocks = [];
+		var activeTab = 'script';
+
+		var STATE_KEY = 'cmlmaker:state';
+		var mode = 'simple';
+		var workspace = null;
+		var blocklyReady = false;
+		var blocklyLoading = null;
+		var dirty = false;
+		var suppressUnload = false;
+
+		function L(key, fallback) {
+			if (typeof t !== 'function') return fallback;
+			var value = t(key);
+			return value === key ? fallback : value;
+		}
+
+		function currentLang() {
+			try {
+				var saved = localStorage.getItem('language');
+				if (saved === 'zh' || saved === 'en') return saved;
+			} catch (e) { /* 忽略 */ }
+			return 'en';
+		}
+
+		function B(zh, en) {
+			return currentLang() === 'zh' ? zh : en;
+		}
+
+		var META_IDS = {
+			id: 'metaId',
+			name: 'metaName',
+			version: 'metaVersion',
+			author: 'metaAuthor',
+			description: 'metaDescription',
+			order: 'metaOrder'
+		};
+
+		function readMeta() {
+			var meta = {};
+			Object.keys(META_IDS).forEach(function (key) {
+				var el = document.getElementById(META_IDS[key]);
+				meta[key] = el ? el.value : '';
+			});
+			return meta;
+		}
+
+		function applyMeta(meta) {
+			if (!meta) return;
+			Object.keys(META_IDS).forEach(function (key) {
+				var el = document.getElementById(META_IDS[key]);
+				if (el && typeof meta[key] === 'string') el.value = meta[key];
+			});
+		}
+
+		function collectState() {
+			var previous = null;
+			try {
+				var raw = sessionStorage.getItem(STATE_KEY);
+				if (raw) previous = JSON.parse(raw);
+			} catch (e) {
+				previous = null;
+			}
+
+			// Blockly 尚未初始化时保留上一次保存的积木数据
+			var xml = previous && typeof previous.workspace === 'string' ? previous.workspace : '';
+			if (workspace && window.Blockly && Blockly.Xml) {
+				try {
+					xml = Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(workspace));
+				} catch (e) { /* 保留旧值 */ }
+			}
+			return { mode: mode, meta: readMeta(), blocks: blocks, workspace: xml, dirty: dirty };
+		}
+
+		function saveState() {
+			try {
+				sessionStorage.setItem(STATE_KEY, JSON.stringify(collectState()));
+			} catch (e) { /* 忽略 */ }
+		}
+
+		// 导入工程时直接指定积木数据（Blockly 可能尚未初始化）
+		function saveStateWithWorkspace(xml) {
+			try {
+				sessionStorage.setItem(STATE_KEY, JSON.stringify({
+					mode: mode,
+					meta: readMeta(),
+					blocks: blocks,
+					workspace: xml || '',
+					dirty: dirty
+				}));
+			} catch (e) { /* 忽略 */ }
+		}
+
+		function restoreState() {
+			var raw;
+			try {
+				raw = sessionStorage.getItem(STATE_KEY);
+			} catch (e) {
+				return null;
+			}
+			if (!raw) return null;
+			try {
+				return JSON.parse(raw);
+			} catch (e) {
+				return null;
+			}
+		}
+
+		function validModId(id) {
+			return !!id && id.length <= 64 && id !== '.' && id !== '..' &&
+				id.charAt(0) !== '.' && id.indexOf('/') === -1 && id.indexOf('\\') === -1;
+		}
+
+		function alertBox(message, type) {
+			var el = document.getElementById('makerAlert');
+			if (!el) return;
+			el.textContent = message;
+			el.className = 'px-4 py-3 rounded-xl text-sm font-semibold ' +
+				(type === 'error'
+					? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+					: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300');
+		}
+
+		function hideAlert() {
+			var el = document.getElementById('makerAlert');
+			if (el) el.className = 'hidden';
+		}
+
+		function makeSelect(options, value, field) {
+			var select = document.createElement('select');
+			select.className = 'px-2 py-1.5 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-700 dark:text-white ring-1 ring-inset ring-gray-300 dark:ring-gray-600';
+			select.setAttribute('data-field', field);
+			options.forEach(function (opt) {
+				var option = document.createElement('option');
+				option.value = opt.value;
+				option.textContent = opt.label;
+				if (opt.value === value) option.selected = true;
+				select.appendChild(option);
+			});
+			return select;
+		}
+
+		function makeInput(block, field, labelKey, labelFallback, placeholder) {
+			var wrap = document.createElement('div');
+			var label = document.createElement('label');
+			label.className = 'block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1';
+			label.textContent = L(labelKey, labelFallback);
+			wrap.appendChild(label);
+
+			var input = document.createElement('input');
+			input.type = 'text';
+			input.className = 'w-full px-3 py-1.5 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-800 dark:text-white ring-1 ring-inset ring-gray-300 dark:ring-gray-600';
+			input.setAttribute('data-field', field);
+			input.value = block[field] || '';
+			if (placeholder) input.placeholder = placeholder;
+			wrap.appendChild(input);
+			return wrap;
+		}
+
+		function makeTextarea(block, field, labelKey, labelFallback, rows) {
+			var wrap = document.createElement('div');
+			var label = document.createElement('label');
+			label.className = 'block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1';
+			label.textContent = L(labelKey, labelFallback);
+			wrap.appendChild(label);
+
+			var area = document.createElement('textarea');
+			area.rows = rows || 4;
+			area.className = 'w-full px-3 py-1.5 rounded-lg text-sm font-mono bg-white dark:bg-gray-800 text-gray-800 dark:text-white ring-1 ring-inset ring-gray-300 dark:ring-gray-600';
+			area.setAttribute('data-field', field);
+			area.value = block[field] || '';
+			wrap.appendChild(area);
+			return wrap;
+		}
+
+		function iconButton(label, title, action) {
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			btn.textContent = label;
+			btn.title = title;
+			btn.setAttribute('data-action', action);
+			btn.className = 'w-7 h-7 rounded-lg text-sm font-bold text-gray-600 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-200 dark:hover:bg-gray-600';
+			return btn;
+		}
+
+		function renderBlocks() {
+			var list = document.getElementById('blockList');
+			var empty = document.getElementById('blockEmpty');
+			list.textContent = '';
+			empty.style.display = (mode === 'simple' && !blocks.length) ? 'block' : 'none';
+
+			blocks.forEach(function (block) {
+				var card = document.createElement('div');
+				card.className = 'rounded-xl ring-1 ring-gray-200 dark:ring-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3';
+				card.setAttribute('data-uid', String(block.uid));
+
+				var head = document.createElement('div');
+				head.className = 'flex flex-wrap items-center gap-2';
+
+				head.appendChild(makeSelect([
+					{ value: 'toast', label: L('cmlmaker_block_toast', 'Show a toast') },
+					{ value: 'setvar', label: L('cmlmaker_block_setvar', 'Set a variable') },
+					{ value: 'style', label: L('cmlmaker_block_style', 'Change page style') },
+					{ value: 'console', label: L('cmlmaker_block_console', 'Open CML Console') },
+					{ value: 'custom', label: L('cmlmaker_block_custom', 'Custom JavaScript') },
+					{ value: 'patch', label: L('cmlmaker_block_patch', 'Patch initial variable') }
+				], block.type, 'type'));
+
+				if (block.type !== 'patch') {
+					head.appendChild(makeSelect([
+						{ value: 'ready', label: L('cmlmaker_ready', 'On ready') },
+						{ value: 'start', label: L('cmlmaker_start', 'On game start') }
+					], block.timing || 'ready', 'timing'));
+				}
+
+				var spacer = document.createElement('span');
+				spacer.className = 'flex-1';
+				head.appendChild(spacer);
+				head.appendChild(iconButton('↑', L('cmlmaker_move_up', 'Move up'), 'up'));
+				head.appendChild(iconButton('↓', L('cmlmaker_move_down', 'Move down'), 'down'));
+				head.appendChild(iconButton('×', L('cmlmaker_delete', 'Delete'), 'delete'));
+				card.appendChild(head);
+
+				var fields = document.createElement('div');
+				fields.className = 'mt-3 space-y-2';
+
+				if (block.type === 'toast') {
+					fields.appendChild(makeInput(block, 'message', 'cmlmaker_message', 'Message', 'Hello from CML Maker!'));
+				} else if (block.type === 'setvar' || block.type === 'patch') {
+					fields.appendChild(makeInput(block, 'target', 'cmlmaker_target', 'Target (optional)', 'Stage'));
+					fields.appendChild(makeInput(block, 'name', 'cmlmaker_variable', 'Variable name', 'score'));
+					fields.appendChild(makeInput(block, 'value', 'cmlmaker_value', 'Value', '1234'));
+				} else if (block.type === 'style') {
+					fields.appendChild(makeInput(block, 'selector', 'cmlmaker_selector', 'CSS selector', 'canvas'));
+					fields.appendChild(makeInput(block, 'css', 'cmlmaker_css', 'CSS declarations', 'filter: hue-rotate(120deg);'));
+				} else if (block.type === 'custom') {
+					fields.appendChild(makeTextarea(block, 'code', 'cmlmaker_code', 'JavaScript code', 5));
+				}
+
+				card.appendChild(fields);
+				list.appendChild(card);
+			});
+		}
+
+		function findBlock(uidValue) {
+			for (var i = 0; i < blocks.length; i++) {
+				if (String(blocks[i].uid) === uidValue) return i;
+			}
+			return -1;
+		}
+
+		document.getElementById('blockList').addEventListener('click', function (event) {
+			var btn = event.target.closest('[data-action]');
+			if (!btn) return;
+			var card = btn.closest('[data-uid]');
+			if (!card) return;
+
+			var index = findBlock(card.getAttribute('data-uid'));
+			if (index === -1) return;
+
+			var action = btn.getAttribute('data-action');
+			if (action === 'up' && index > 0) {
+				var tmp = blocks[index - 1];
+				blocks[index - 1] = blocks[index];
+				blocks[index] = tmp;
+			} else if (action === 'down' && index < blocks.length - 1) {
+				var tmp2 = blocks[index + 1];
+				blocks[index + 1] = blocks[index];
+				blocks[index] = tmp2;
+			} else if (action === 'delete') {
+				blocks.splice(index, 1);
+			}
+			dirty = true;
+			renderBlocks();
+			saveState();
+			updatePreview();
+		});
+
+		function onFieldChange(event) {
+			var el = event.target;
+			var field = el.getAttribute('data-field');
+			if (!field) return;
+
+			var card = el.closest('[data-uid]');
+			if (!card) return;
+
+			var index = findBlock(card.getAttribute('data-uid'));
+			if (index === -1) return;
+
+			blocks[index][field] = el.value;
+			if (field === 'type') {
+				renderBlocks();
+			}
+			dirty = true;
+			saveState();
+			updatePreview();
+		}
+
+		document.getElementById('blockList').addEventListener('input', onFieldChange);
+		document.getElementById('blockList').addEventListener('change', onFieldChange);
+
+		document.getElementById('addBlock').addEventListener('click', function () {
+			blocks.push({
+				uid: ++uid,
+				type: 'toast',
+				timing: 'ready',
+				message: '',
+				target: '',
+				name: '',
+				value: '',
+				selector: '',
+				css: '',
+				code: ''
+			});
+			dirty = true;
+			renderBlocks();
+			saveState();
+			updatePreview();
+		});
+
+		Object.keys(META_IDS).forEach(function (key) {
+			var el = document.getElementById(META_IDS[key]);
+			if (el) el.addEventListener('input', function () {
+				dirty = true;
+				saveState();
+				updatePreview();
+			});
+		});
+
+		function parseValue(raw) {
+			var value = String(raw == null ? '' : raw).trim();
+			if (value === '') return '';
+			if (value === 'true') return true;
+			if (value === 'false') return false;
+			if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value);
+			return raw;
+		}
+
+		function jsString(value) {
+			return JSON.stringify(String(value == null ? '' : value));
+		}
+
+		function generateManifest() {
+			var meta = readMeta();
+			var manifest = {
+				id: meta.id.trim() || 'my-mod',
+				version: meta.version.trim() || '1.0.0',
+				entry: 'main.js'
+			};
+			if (meta.name.trim()) manifest.name = meta.name.trim();
+			if (meta.author.trim()) manifest.author = meta.author.trim();
+			if (meta.description.trim()) manifest.description = meta.description.trim();
+			manifest.order = Number(meta.order) || 0;
+
+			var rules = [];
+			blocks.forEach(function (block) {
+				if (block.type !== 'patch' || !String(block.name || '').trim()) return;
+				var rule = { name: String(block.name).trim(), value: parseValue(block.value) };
+				if (String(block.target || '').trim()) rule.target = String(block.target).trim();
+				rules.push(rule);
+			});
+			if (rules.length) manifest.patch = { setVariables: rules };
+			return manifest;
+		}
+
+		function indent(text, spaces) {
+			var prefix = new Array(spaces + 1).join(' ');
+			return text.split('\n').map(function (line) {
+				return line ? prefix + line : line;
+			}).join('\n');
+		}
+
+		function blockCode(block) {
+			if (block.type === 'toast') {
+				if (!String(block.message || '').trim()) return '';
+				return 'CML.toast(' + jsString(block.message) + ');';
+			}
+			if (block.type === 'setvar') {
+				if (!String(block.name || '').trim()) return '';
+				return 'CML.setVariable(' + jsString(block.target || '') + ', ' +
+					jsString(block.name) + ', ' + JSON.stringify(parseValue(block.value)) + ');';
+			}
+			if (block.type === 'style') {
+				var selector = String(block.selector || '').trim();
+				if (!selector) return '';
+				var css = String(block.css || '').trim();
+				if (!css) return '';
+				return 'CML.waitFor(function () {\n' +
+					'  return document.querySelector(' + jsString(selector) + ');\n' +
+					'}, 5000).then(function (el) {\n' +
+					'  el.style.cssText += ' + jsString('; ' + css) + ';\n' +
+					'}).catch(function () {\n' +
+					'  CML.warn(' + jsString('元素未找到: ' + selector) + ');\n' +
+					'});';
+			}
+			if (block.type === 'console') {
+				return 'CML.console.open();';
+			}
+			if (block.type === 'custom') {
+				var code = String(block.code || '').trim();
+				return code;
+			}
+			return '';
+		}
+
+		function generateScript() {
+			if (mode === 'blocks') {
+				var code = '';
+				if (workspace && window.Blockly) {
+					try {
+						code = Blockly.JavaScript.workspaceToCode(workspace).trim();
+					} catch (e) {
+						code = '';
+					}
+				}
+				return '// 由 CMLMaker 生成\n' + (code ? '\n' + code : "\nCML.log('模组已加载');\n");
+			}
+
+			var ready = [];
+			var start = [];
+
+			blocks.forEach(function (block) {
+				if (block.type === 'patch') return;
+				var code = blockCode(block);
+				if (!code) return;
+				if (block.timing === 'start') start.push(code);
+				else ready.push(code);
+			});
+
+			var lines = ['// 由 CMLMaker 生成', ''];
+			if (ready.length) {
+				lines.push('CML.onReady(function () {');
+				lines.push(indent(ready.join('\n\n'), 2));
+				lines.push('});', '');
+			}
+			if (start.length) {
+				lines.push('CML.onStart(function () {');
+				lines.push(indent(start.join('\n\n'), 2));
+				lines.push('});');
+			}
+			if (!ready.length && !start.length) {
+				lines.push("CML.log('模组已加载');");
+			}
+			return lines.join('\n');
+		}
+
+		/* ---------------- Blockly 积木模式 ---------------- */
+
+		var BLOCKLY_BASE = '/assets/js/blockly/';
+
+		function loadScript(src) {
+			return new Promise(function (resolve, reject) {
+				var script = document.createElement('script');
+				script.src = src;
+				script.onload = function () { resolve(); };
+				script.onerror = function () { reject(new Error('无法加载 ' + src)); };
+				document.head.appendChild(script);
+			});
+		}
+
+		function setBlocklyStatus(text, isError) {
+			var el = document.getElementById('blocklyStatus');
+			if (!el) return;
+			el.textContent = text;
+			el.className = isError
+				? 'text-sm font-semibold text-red-500 mb-2'
+				: 'text-sm text-gray-500 dark:text-gray-400 mb-2';
+		}
+
+		function ensureBlockly() {
+			if (blocklyReady) return Promise.resolve();
+			if (blocklyLoading) return blocklyLoading;
+
+			setBlocklyStatus(L('cmlmaker_blockly_loading', 'Loading block editor...'), false);
+
+			blocklyLoading = loadScript(BLOCKLY_BASE + 'blockly_compressed.js')
+				.then(function () { return loadScript(BLOCKLY_BASE + 'blocks_compressed.js'); })
+				.then(function () { return loadScript(BLOCKLY_BASE + 'javascript_compressed.js'); })
+				.then(function () {
+					return loadScript(BLOCKLY_BASE + 'msg/' + (currentLang() === 'zh' ? 'zh-hans' : 'en') + '.js');
+				})
+				.then(function () {
+					defineCmlBlocks();
+					createWorkspace();
+					blocklyReady = true;
+					setBlocklyStatus(L('cmlmaker_blockly_hint',
+						'Drag blocks from the toolbox into the canvas. The main.js preview updates as you build.'), false);
+				})
+				.catch(function (err) {
+					blocklyLoading = null;
+					setBlocklyStatus(L('cmlmaker_blockly_failed',
+						'Failed to load the block editor. Please check your network and reload the page.'), true);
+					if (typeof console !== 'undefined') console.error('[CMLMaker] Blockly 加载失败', err);
+				});
+
+			return blocklyLoading;
+		}
+
+		// Blockly 10 起 textToDom 迁移到 Blockly.utils.xml，这里同时兼容新旧版本
+		function textToDom(text) {
+			if (window.Blockly && Blockly.utils && Blockly.utils.xml && Blockly.utils.xml.textToDom) {
+				return Blockly.utils.xml.textToDom(text);
+			}
+			return Blockly.Xml.textToDom(text);
+		}
+
+		function createWorkspace() {
+			var host = document.getElementById('blocklyHost');
+			if (!host || !window.Blockly) return;
+
+			workspace = Blockly.inject(host, {
+				toolbox: buildToolbox(),
+				trashcan: false,
+				comments: false,
+				collapse: false,
+				disable: false,
+				sounds: false,
+				grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
+				zoom: { controls: false, wheel: true, startScale: 0.85, maxScale: 1.5, minScale: 0.4 },
+				move: { scrollbars: true, drag: true, wheel: true }
+			});
+
+			var saved = restoreState();
+			if (saved && saved.workspace) {
+				try {
+					Blockly.Xml.domToWorkspace(textToDom(saved.workspace), workspace);
+				} catch (e) {
+					if (typeof console !== 'undefined') console.warn('[CMLMaker] 恢复积木失败', e);
+				}
+			}
+			workspace.clearUndo();
+
+			workspace.addChangeListener(function (event) {
+				if (event && event.isUiEvent) return;
+				dirty = true;
+				saveState();
+				updatePreview();
+			});
+
+			window.addEventListener('resize', function () {
+				if (workspace) Blockly.svgResize(workspace);
+			});
+			setTimeout(function () {
+				if (workspace) Blockly.svgResize(workspace);
+			}, 60);
+			updatePreview();
+		}
+
+		function defineCmlBlocks() {
+			var Blocks = Blockly.Blocks;
+			var gen = Blockly.JavaScript;
+
+			function quote(text) { return gen.quote_(String(text == null ? '' : text)); }
+			function body(block, generator) { return generator.statementToCode(block, 'DO'); }
+
+			Blocks['cml_on_ready'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('当模组加载完成时', 'When the mod is ready'));
+					this.appendStatementInput('DO');
+					this.setColour(120);
+					this.setTooltip(B('工程加载完成后执行内部的积木', 'Runs the enclosed blocks after the project loads'));
+				}
+			};
+			gen.forBlock['cml_on_ready'] = function (block, generator) {
+				return 'CML.onReady(function () {\n' + body(block, generator) + '});\n';
+			};
+
+			Blocks['cml_on_start'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('当游戏开始时', 'When the game starts'));
+					this.appendStatementInput('DO');
+					this.setColour(120);
+					this.setTooltip(B('游戏触发开始后执行一次', 'Runs once after the game starts'));
+				}
+			};
+			gen.forBlock['cml_on_start'] = function (block, generator) {
+				return 'CML.onStart(function () {\n' + body(block, generator) + '});\n';
+			};
+
+			Blocks['cml_on_frame'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('每一帧执行', 'On every frame'));
+					this.appendStatementInput('DO');
+					this.setColour(120);
+					this.setTooltip(B('每帧回调，适合做持续检测', 'Frame callback, useful for continuous checks'));
+				}
+			};
+			gen.forBlock['cml_on_frame'] = function (block, generator) {
+				return 'CML.onFrame(function () {\n' + body(block, generator) + '});\n';
+			};
+
+			Blocks['cml_toast'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('显示提示', 'Show toast'))
+						.appendField(new Blockly.FieldTextInput(B('你好，CML！', 'Hello from CML!')), 'MSG');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(20);
+				}
+			};
+			gen.forBlock['cml_toast'] = function (block) {
+				return 'CML.toast(' + quote(block.getFieldValue('MSG')) + ');\n';
+			};
+
+			Blocks['cml_log'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('输出', 'Log'))
+						.appendField(new Blockly.FieldDropdown([
+							['log', 'log'],
+							['info', 'info'],
+							['warn', 'warn'],
+							['error', 'error'],
+							['debug', 'debug']
+						]), 'LEVEL')
+						.appendField(new Blockly.FieldTextInput(B('日志内容', 'message')), 'MSG');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(20);
+				}
+			};
+			gen.forBlock['cml_log'] = function (block) {
+				var level = block.getFieldValue('LEVEL') || 'log';
+				return 'CML.' + level + '(' + quote(block.getFieldValue('MSG')) + ');\n';
+			};
+
+			Blocks['cml_console_open'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('打开 CML 控制台', 'Open CML Console'));
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(20);
+				}
+			};
+			gen.forBlock['cml_console_open'] = function () {
+				return 'CML.console.open();\n';
+			};
+
+			Blocks['cml_get_variable'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('读取变量', 'Variable'))
+						.appendField(new Blockly.FieldTextInput('score'), 'NAME');
+					this.appendDummyInput()
+						.appendField(B('角色', 'target'))
+						.appendField(new Blockly.FieldTextInput(''), 'TARGET');
+					this.setInputsInline(true);
+					this.setOutput(true, null);
+					this.setColour(330);
+					this.setTooltip(B('角色留空表示在所有角色中查找', 'Leave target blank to search all targets'));
+				}
+			};
+			gen.forBlock['cml_get_variable'] = function (block) {
+				return ['CML.getVariable(' + quote(block.getFieldValue('TARGET')) + ', ' +
+					quote(block.getFieldValue('NAME')) + ')', gen.ORDER_ATOMIC];
+			};
+
+			Blocks['cml_set_variable'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('设置变量', 'Set variable'))
+						.appendField(new Blockly.FieldTextInput('score'), 'NAME')
+						.appendField(B('角色', 'in target'))
+						.appendField(new Blockly.FieldTextInput(''), 'TARGET')
+						.appendField(B('为', 'to'));
+					this.appendValueInput('VALUE');
+					this.setInputsInline(true);
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(330);
+				}
+			};
+			gen.forBlock['cml_set_variable'] = function (block, generator) {
+				var value = generator.valueToCode(block, 'VALUE', generator.ORDER_ATOMIC) || "''";
+				return 'CML.setVariable(' + quote(block.getFieldValue('TARGET')) + ', ' +
+					quote(block.getFieldValue('NAME')) + ', ' + value + ');\n';
+			};
+
+			Blocks['cml_inject_css'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('向选择器', 'For selector'))
+						.appendField(new Blockly.FieldTextInput('canvas'), 'SELECTOR')
+						.appendField(B('注入样式', 'inject CSS'));
+					this.appendDummyInput()
+						.appendField(new Blockly.FieldMultilineInput('filter: hue-rotate(120deg);'), 'CSS');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(290);
+				}
+			};
+			gen.forBlock['cml_inject_css'] = function (block) {
+				var selector = String(block.getFieldValue('SELECTOR') || '').trim();
+				var css = String(block.getFieldValue('CSS') || '').trim();
+				if (!css) return '';
+				var text = selector ? selector + ' { ' + css.replace(/\s*\n\s*/g, ' ') + ' }' : css;
+				return 'CML.injectCSS(' + quote(text) + ');\n';
+			};
+
+			Blocks['cml_add_button'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('添加悬浮按钮', 'Add floating button'))
+						.appendField(new Blockly.FieldTextInput(B('按钮', 'Button')), 'LABEL');
+					this.appendStatementInput('DO').appendField(B('被点击时', 'on click'));
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(290);
+				}
+			};
+			gen.forBlock['cml_add_button'] = function (block, generator) {
+				return 'CML.addButton(' + quote(block.getFieldValue('LABEL')) + ', function () {\n' +
+					body(block, generator) + '});\n';
+			};
+
+			Blocks['cml_wait_ms'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('等待', 'Wait'))
+						.appendField(new Blockly.FieldNumber(1000, 0), 'MS')
+						.appendField(B('毫秒后执行', 'ms then'));
+					this.appendStatementInput('DO');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(180);
+				}
+			};
+			gen.forBlock['cml_wait_ms'] = function (block, generator) {
+				var ms = Number(block.getFieldValue('MS')) || 0;
+				return 'CML.wait(' + ms + ').then(function () {\n' + body(block, generator) + '});\n';
+			};
+
+			Blocks['cml_wait_element'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('等待元素', 'Wait for element'))
+						.appendField(new Blockly.FieldTextInput('canvas'), 'SELECTOR')
+						.appendField(B('出现（最多', 'to appear within'))
+						.appendField(new Blockly.FieldNumber(5000, 0), 'TIMEOUT')
+						.appendField(B('毫秒）', 'ms)'));
+					this.appendStatementInput('DO');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(180);
+				}
+			};
+			gen.forBlock['cml_wait_element'] = function (block, generator) {
+				var selector = quote(block.getFieldValue('SELECTOR'));
+				var timeout = Number(block.getFieldValue('TIMEOUT')) || 5000;
+				return 'CML.waitFor(function () { return document.querySelector(' + selector + '); }, ' +
+					timeout + ').then(function () {\n' + body(block, generator) +
+					'}).catch(function () {\n' +
+					'  CML.warn(' + quote(B('元素未出现: ', 'Element not found: ')) + ' + ' + selector + ');\n' +
+					'});\n';
+			};
+
+			Blocks['cml_every'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('每隔', 'Every'))
+						.appendField(new Blockly.FieldNumber(1000, 16), 'MS')
+						.appendField(B('毫秒执行', 'ms do'));
+					this.appendStatementInput('DO');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(180);
+				}
+			};
+			gen.forBlock['cml_every'] = function (block, generator) {
+				var ms = Number(block.getFieldValue('MS')) || 1000;
+				return 'CML.every(' + ms + ', function () {\n' + body(block, generator) + '});\n';
+			};
+
+			Blocks['cml_storage_get'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('读取存储键', 'Stored key'))
+						.appendField(new Blockly.FieldTextInput('bestScore'), 'KEY');
+					this.appendValueInput('DEFAULT').appendField(B('默认值', 'default'));
+					this.setInputsInline(true);
+					this.setOutput(true, null);
+					this.setColour(260);
+					this.setTooltip(B('存储按游戏与模组自动隔离', 'Storage is isolated per game and mod'));
+				}
+			};
+			gen.forBlock['cml_storage_get'] = function (block, generator) {
+				var dflt = generator.valueToCode(block, 'DEFAULT', generator.ORDER_ATOMIC) || 'null';
+				var key = quote(block.getFieldValue('KEY'));
+				return ['(CML.hasFeature && CML.hasFeature(\'storage\') ? CML.storage.get(' +
+					key + ', ' + dflt + ') : ' + dflt + ')', gen.ORDER_ATOMIC];
+			};
+
+			Blocks['cml_storage_set'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('存储键', 'Store key'))
+						.appendField(new Blockly.FieldTextInput('bestScore'), 'KEY')
+						.appendField(B('为', 'to'));
+					this.appendValueInput('VALUE');
+					this.setInputsInline(true);
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(260);
+				}
+			};
+			gen.forBlock['cml_storage_set'] = function (block, generator) {
+				var value = generator.valueToCode(block, 'VALUE', generator.ORDER_ATOMIC) || 'null';
+				return 'if (CML.hasFeature && CML.hasFeature(\'storage\')) {\n' +
+					'  CML.storage.set(' + quote(block.getFieldValue('KEY')) + ', ' + value + ');\n' +
+					'}\n';
+			};
+
+			Blocks['cml_storage_remove'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('删除存储键', 'Remove stored key'))
+						.appendField(new Blockly.FieldTextInput('bestScore'), 'KEY');
+					this.setInputsInline(true);
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(260);
+				}
+			};
+			gen.forBlock['cml_storage_remove'] = function (block) {
+				return 'if (CML.hasFeature && CML.hasFeature(\'storage\')) {\n' +
+					'  CML.storage.remove(' + quote(block.getFieldValue('KEY')) + ');\n' +
+					'}\n';
+			};
+
+			Blocks['cml_storage_keys'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('获取全部存储键', 'All stored keys'));
+					this.setOutput(true, 'Array');
+					this.setColour(260);
+				}
+			};
+			gen.forBlock['cml_storage_keys'] = function () {
+				return ['(CML.hasFeature && CML.hasFeature(\'storage\') ? CML.storage.keys() : [])',
+					gen.ORDER_ATOMIC];
+			};
+
+			Blocks['cml_storage_clear'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('清空本模组存储', 'Clear this mod\'s storage'));
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(260);
+				}
+			};
+			gen.forBlock['cml_storage_clear'] = function () {
+				return 'if (CML.hasFeature && CML.hasFeature(\'storage\')) {\n  CML.storage.clear();\n}\n';
+			};
+
+			Blocks['cml_custom_js'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('执行 JS 代码', 'Run JavaScript'));
+					this.appendDummyInput()
+						.appendField(new Blockly.FieldMultilineInput('// 在此编写 JS'), 'CODE');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(0);
+				}
+			};
+			gen.forBlock['cml_custom_js'] = function (block) {
+				var code = String(block.getFieldValue('CODE') || '').replace(/\s+$/, '');
+				return code ? code + '\n' : '';
+			};
+
+			/* -------- 第二期运行时 API：事件 / 音频 / 设置 / 工程补丁 -------- */
+
+			// 事件类积木统一做能力检测，旧版加载器不支持时静默跳过，不影响原版游戏
+			function eventGuard(feature) {
+				return 'if (CML.hasFeature && CML.hasFeature(' + quote(feature) + ')) {\n';
+			}
+
+			Blocks['cml_on_broadcast'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('当收到广播', 'When broadcast'))
+						.appendField(new Blockly.FieldTextInput(''), 'NAME')
+						.appendField(B('时（留空监听全部）', '(blank = all)'));
+					this.appendStatementInput('DO');
+					this.setColour(320);
+					this.setTooltip(B('对应 CML.onBroadcast，回调参数为广播名',
+						'Wraps CML.onBroadcast; the callback receives the broadcast name'));
+				}
+			};
+			gen.forBlock['cml_on_broadcast'] = function (block, generator) {
+				var inner = generator.statementToCode(block, 'DO');
+				return eventGuard('broadcast') +
+					'  CML.onBroadcast(' + quote(block.getFieldValue('NAME')) + ', function (name) {\n' +
+					indent(inner, 2) + '  });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_on_target_click'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('当角色被点击', 'When target clicked'))
+						.appendField(new Blockly.FieldTextInput(''), 'TARGET')
+						.appendField(B('（留空监听全部角色）', '(blank = all targets)'));
+					this.appendStatementInput('DO');
+					this.setColour(320);
+					this.setTooltip(B('对应 CML.onTargetClick，回调参数为角色名',
+						'Wraps CML.onTargetClick; the callback receives the target name'));
+				}
+			};
+			gen.forBlock['cml_on_target_click'] = function (block, generator) {
+				var inner = generator.statementToCode(block, 'DO');
+				return eventGuard('target-click') +
+					'  CML.onTargetClick(' + quote(block.getFieldValue('TARGET')) + ', function (target) {\n' +
+					indent(inner, 2) + '  });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_on_stop'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('当游戏停止时', 'When the game stops'));
+					this.appendStatementInput('DO');
+					this.setColour(320);
+					this.setTooltip(B('对应 CML.onProjectStop，重复停止会被自动合并',
+						'Wraps CML.onProjectStop; repeated stops are throttled'));
+				}
+			};
+			gen.forBlock['cml_on_stop'] = function (block, generator) {
+				var inner = generator.statementToCode(block, 'DO');
+				return eventGuard('project-stop') +
+					'  CML.onProjectStop(function () {\n' + indent(inner, 2) + '  });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_on_runtime'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('当运行时事件', 'On runtime event'))
+						.appendField(new Blockly.FieldTextInput('PROJECT_RUN_START'), 'TYPE')
+						.appendField(B('触发时', 'fires'));
+					this.appendStatementInput('DO');
+					this.setColour(320);
+					this.setTooltip(B('对应 CML.onRuntime，事件名如 PROJECT_RUN_START / TARGET_CREATED',
+						'Wraps CML.onRuntime. Event names include PROJECT_RUN_START and TARGET_CREATED'));
+				}
+			};
+			gen.forBlock['cml_on_runtime'] = function (block, generator) {
+				var inner = generator.statementToCode(block, 'DO');
+				return eventGuard('runtime-events') +
+					'  CML.onRuntime(' + quote(block.getFieldValue('TYPE')) + ', function (data) {\n' +
+					indent(inner, 2) + '  });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_watch_variable'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('当变量', 'When variable'))
+						.appendField(new Blockly.FieldTextInput('score'), 'NAME')
+						.appendField(B('变化时（角色', 'changes (target'))
+						.appendField(new Blockly.FieldTextInput(''), 'TARGET')
+						.appendField(B('，留空自动查找）', ', blank = auto)'));
+					this.appendStatementInput('DO');
+					this.setColour(320);
+					this.setTooltip(B('对应 CML.watchVariable，回调参数为 (新值, 旧值)',
+						'Wraps CML.watchVariable; the callback receives (newValue, oldValue)'));
+				}
+			};
+			gen.forBlock['cml_watch_variable'] = function (block, generator) {
+				var inner = generator.statementToCode(block, 'DO');
+				return eventGuard('watch-variable') +
+					'  CML.watchVariable(' + quote(block.getFieldValue('TARGET')) + ', ' +
+					quote(block.getFieldValue('NAME')) + ', function (value, oldValue) {\n' +
+					indent(inner, 2) + '  });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_play_sound'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('播放音效', 'Play sound'))
+						.appendField(new Blockly.FieldTextInput('sounds/click.wav'), 'SRC');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(45);
+					this.setTooltip(B('音频路径相对于模组目录', 'Audio path relative to the mod folder'));
+				}
+			};
+			gen.forBlock['cml_play_sound'] = function (block) {
+				return 'if (CML.hasFeature && CML.hasFeature(\'audio\')) CML.playSound(' +
+					quote(block.getFieldValue('SRC')) + ');\n';
+			};
+
+			Blocks['cml_preload_image'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('预加载图片', 'Preload image'))
+						.appendField(new Blockly.FieldTextInput('images/logo.png'), 'SRC');
+					this.setPreviousStatement(true);
+					this.setNextStatement(true);
+					this.setColour(45);
+					this.setTooltip(B('图片路径相对于模组目录，加载失败只记录警告',
+						'Image path relative to the mod folder; failures are logged as warnings'));
+				}
+			};
+			gen.forBlock['cml_preload_image'] = function (block) {
+				return 'if (CML.hasFeature && CML.hasFeature(\'images\')) {\n' +
+					'  CML.preloadImage(' + quote(block.getFieldValue('SRC')) +
+					').catch(function (e) {\n' +
+					'    CML.warn(' + quote(B('图片预加载失败: ', 'Image preload failed: ')) + ' + e);\n' +
+					'  });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_settings_get'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('读取模组设置', 'Mod setting'))
+						.appendField(new Blockly.FieldTextInput('volume'), 'KEY');
+					this.appendValueInput('DEFAULT').appendField(B('默认值', 'default'));
+					this.setInputsInline(true);
+					this.setOutput(true, null);
+					this.setColour(30);
+					this.setTooltip(B('读取玩家在模组市场保存的设置；未声明时返回默认值',
+						'Reads the value saved in the mod market; returns the default when undeclared'));
+				}
+			};
+			gen.forBlock['cml_settings_get'] = function (block, generator) {
+				var dflt = generator.valueToCode(block, 'DEFAULT', generator.ORDER_ATOMIC) || 'null';
+				return ['(CML.settings && typeof CML.settings.get === \'function\' ? CML.settings.get(' +
+					quote(block.getFieldValue('KEY')) + ', ' + dflt + ') : ' + dflt + ')',
+					generator.ORDER_ATOMIC];
+			};
+
+			Blocks['cml_settings_has'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('模组设置存在', 'Mod setting exists'))
+						.appendField(new Blockly.FieldTextInput('volume'), 'KEY');
+					this.setOutput(true, 'Boolean');
+					this.setColour(30);
+				}
+			};
+			gen.forBlock['cml_settings_has'] = function (block, generator) {
+				return ['(CML.settings && typeof CML.settings.has === \'function\' ? CML.settings.has(' +
+					quote(block.getFieldValue('KEY')) + ') : false)', generator.ORDER_ATOMIC];
+			};
+
+			Blocks['cml_settings_all'] = {
+				init: function () {
+					this.appendDummyInput().appendField(B('读取全部模组设置', 'All mod settings'));
+					this.setOutput(true, null);
+					this.setColour(30);
+				}
+			};
+			gen.forBlock['cml_settings_all'] = function (block, generator) {
+				return ['(CML.settings && typeof CML.settings.all === \'function\' ? CML.settings.all() : {})',
+					generator.ORDER_ATOMIC];
+			};
+
+			// 工程补丁积木不提供连接口，只能放在画布顶层，确保在工程加载前生效
+			Blocks['cml_patch_set_costume'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('工程补丁：在角色', 'Patch: in target'))
+						.appendField(new Blockly.FieldTextInput(''), 'TARGET')
+						.appendField(B('中，把造型', 'rename costume'))
+						.appendField(new Blockly.FieldTextInput('costume2'), 'NAME')
+						.appendField(B('替换为已有造型', 'to reuse'))
+						.appendField(new Blockly.FieldTextInput('costume1'), 'FROM');
+					this.setColour(275);
+					this.setTooltip(B('复用同一角色已有造型的资源，等价于 mod.json 的 patch.setCostumes。需单独放在画布顶层。',
+						'Reuses an existing costume asset of the same target. Same as patch.setCostumes in mod.json. Keep it standalone at the top level.'));
+				}
+			};
+			gen.forBlock['cml_patch_set_costume'] = function (block) {
+				var name = String(block.getFieldValue('NAME') || '').trim();
+				var from = String(block.getFieldValue('FROM') || '').trim();
+				if (!name || !from) return '';
+				var rule = '{ name: ' + quote(name) + ', copyFrom: ' + quote(from) + ' }';
+				var target = String(block.getFieldValue('TARGET') || '').trim();
+				if (target) {
+					rule = '{ target: ' + quote(target) + ', name: ' + quote(name) +
+						', copyFrom: ' + quote(from) + ' }';
+				}
+				return 'if (typeof CML.patch === \'function\') {\n' +
+					'  CML.patch({ setCostumes: [' + rule + '] });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_patch_set_sound'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('工程补丁：在角色', 'Patch: in target'))
+						.appendField(new Blockly.FieldTextInput(''), 'TARGET')
+						.appendField(B('中，把声音', 'rename sound'))
+						.appendField(new Blockly.FieldTextInput('sound2'), 'NAME')
+						.appendField(B('替换为已有声音', 'to reuse'))
+						.appendField(new Blockly.FieldTextInput('sound1'), 'FROM');
+					this.setColour(275);
+					this.setTooltip(B('复用同一角色已有声音的资源，等价于 mod.json 的 patch.setSounds。需单独放在画布顶层。',
+						'Reuses an existing sound asset of the same target. Same as patch.setSounds in mod.json. Keep it standalone at the top level.'));
+				}
+			};
+			gen.forBlock['cml_patch_set_sound'] = function (block) {
+				var name = String(block.getFieldValue('NAME') || '').trim();
+				var from = String(block.getFieldValue('FROM') || '').trim();
+				if (!name || !from) return '';
+				var rule = '{ name: ' + quote(name) + ', copyFrom: ' + quote(from) + ' }';
+				var target = String(block.getFieldValue('TARGET') || '').trim();
+				if (target) {
+					rule = '{ target: ' + quote(target) + ', name: ' + quote(name) +
+						', copyFrom: ' + quote(from) + ' }';
+				}
+				return 'if (typeof CML.patch === \'function\') {\n' +
+					'  CML.patch({ setSounds: [' + rule + '] });\n' +
+					'}\n';
+			};
+
+			Blocks['cml_patch_remove_targets'] = {
+				init: function () {
+					this.appendDummyInput()
+						.appendField(B('工程补丁：移除角色', 'Patch: remove targets'))
+						.appendField(new Blockly.FieldTextInput('Sprite1, Sprite2'), 'NAMES');
+					this.setColour(275);
+					this.setTooltip(B('用逗号分隔多个角色名，舞台不会被移除。等价于 patch.removeTargets。需单独放在画布顶层。',
+						'Comma-separated target names; the stage is never removed. Same as patch.removeTargets. Keep it standalone at the top level.'));
+				}
+			};
+			gen.forBlock['cml_patch_remove_targets'] = function (block) {
+				var raw = String(block.getFieldValue('NAMES') || '');
+				var names = [];
+				raw.split(/[,，\n]/).forEach(function (part) {
+					var name = part.trim();
+					if (name) names.push(name);
+				});
+				if (!names.length) return '';
+				return 'if (typeof CML.patch === \'function\') {\n' +
+					'  CML.patch({ removeTargets: ' + JSON.stringify(names) + ' });\n' +
+					'}\n';
+			};
+		}
+
+		function buildToolbox() {
+			function block(type, extra) {
+				var entry = { kind: 'block', type: type };
+				if (extra) {
+					Object.keys(extra).forEach(function (key) { entry[key] = extra[key]; });
+				}
+				return entry;
+			}
+			function shadowValue(type, field, value, inputName) {
+				var fields = {};
+				fields[field] = value;
+				var inputs = {};
+				inputs[inputName || 'VALUE'] = { shadow: { type: type, fields: fields } };
+				return { inputs: inputs };
+			}
+
+			return {
+				kind: 'categoryToolbox',
+				contents: [
+					{
+						kind: 'category',
+						name: B('钩子', 'Hooks'),
+						colour: '#e04f5f',
+						contents: [block('cml_on_ready'), block('cml_on_start'), block('cml_on_frame')]
+					},
+					{
+						kind: 'category',
+						name: B('事件监听', 'Runtime events'),
+						colour: '#db2777',
+						contents: [
+							block('cml_on_broadcast'),
+							block('cml_on_target_click'),
+							block('cml_on_stop'),
+							block('cml_on_runtime'),
+							block('cml_watch_variable')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('提示与日志', 'Toast & Log'),
+						colour: '#f59e0b',
+						contents: [
+							block('cml_toast', { fields: { MSG: B('你好，CML！', 'Hello from CML!') } }),
+							block('cml_log', { fields: { MSG: B('日志内容', 'message') } }),
+							block('cml_console_open')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('游戏变量', 'Game data'),
+						colour: '#d97706',
+						contents: [
+							block('cml_get_variable', { fields: { NAME: 'score' } }),
+							block('cml_set_variable', shadowValue('math_number', 'NUM', 0))
+						]
+					},
+					{
+						kind: 'category',
+						name: B('界面', 'UI'),
+						colour: '#7c3aed',
+						contents: [
+							block('cml_inject_css'),
+							block('cml_add_button')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('时间', 'Timing'),
+						colour: '#0ea5e9',
+						contents: [
+							block('cml_wait_ms'),
+							block('cml_wait_element'),
+							block('cml_every')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('存储', 'Storage'),
+						colour: '#8b5cf6',
+						contents: [
+							block('cml_storage_get', shadowValue('text', 'TEXT', '', 'DEFAULT')),
+							block('cml_storage_set', shadowValue('text', 'TEXT', B('值', 'value'))),
+							block('cml_storage_remove'),
+							block('cml_storage_keys'),
+							block('cml_storage_clear')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('音频与图片', 'Audio & Images'),
+						colour: '#14b8a6',
+						contents: [
+							block('cml_play_sound'),
+							block('cml_preload_image')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('模组设置', 'Mod settings'),
+						colour: '#f97316',
+						contents: [
+							block('cml_settings_get', {
+								inputs: { DEFAULT: { shadow: { type: 'text', fields: { TEXT: '' } } } }
+							}),
+							block('cml_settings_has'),
+							block('cml_settings_all')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('工程补丁', 'Project patches'),
+						colour: '#6366f1',
+						contents: [
+							block('cml_patch_set_costume'),
+							block('cml_patch_set_sound'),
+							block('cml_patch_remove_targets')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('自定义 JS', 'Custom JS'),
+						colour: '#475569',
+						contents: [block('cml_custom_js')]
+					},
+					{
+						kind: 'category',
+						name: B('逻辑', 'Logic'),
+						colour: '#5b80a5',
+						contents: [
+							block('controls_if'),
+							block('logic_compare'),
+							block('logic_operation'),
+							block('logic_boolean')
+						]
+					},
+					{
+						kind: 'category',
+						name: B('循环', 'Loops'),
+						colour: '#5ba55b',
+						contents: [block('controls_repeat_ext'), block('controls_whileUntil')]
+					},
+					{
+						kind: 'category',
+						name: B('数学', 'Math'),
+						colour: '#5b67a5',
+						contents: [block('math_number'), block('math_arithmetic'), block('math_random_int')]
+					},
+					{
+						kind: 'category',
+						name: B('文本', 'Text'),
+						colour: '#5ba58c',
+						contents: [block('text'), block('text_join'), block('text_length')]
+					}
+				]
+			};
+		}
+
+		function setMode(next) {
+			mode = next === 'blocks' ? 'blocks' : 'simple';
+
+			document.querySelectorAll('.maker-mode').forEach(function (btn) {
+				var active = btn.getAttribute('data-mode') === mode;
+				btn.classList.toggle('bg-red-400', active);
+				btn.classList.toggle('text-white', active);
+				btn.classList.toggle('bg-white', !active);
+				btn.classList.toggle('dark:bg-gray-800', !active);
+				btn.classList.toggle('text-gray-700', !active);
+				btn.classList.toggle('dark:text-gray-300', !active);
+			});
+
+			document.getElementById('addBlock').classList.toggle('hidden', mode === 'blocks');
+			document.getElementById('blockList').classList.toggle('hidden', mode === 'blocks');
+			document.getElementById('blocklyWrap').classList.toggle('hidden', mode !== 'blocks');
+			document.getElementById('blockEmpty').style.display =
+				(mode === 'simple' && !blocks.length) ? 'block' : 'none';
+
+			if (mode === 'blocks') ensureBlockly();
+
+			saveState();
+			updatePreview();
+		}
+
+		document.querySelectorAll('.maker-mode').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				setMode(btn.getAttribute('data-mode'));
+			});
+		});
+
+		document.getElementById('blocklyClear').addEventListener('click', function () {
+			if (!workspace) return;
+			workspace.clear();
+			dirty = true;
+			saveState();
+			updatePreview();
+		});
+
+		function updatePreview() {
+			var idError = document.getElementById('idError');
+			var id = readMeta().id.trim();
+			if (!validModId(id)) {
+				idError.textContent = L('cmlmaker_invalid_id', 'The mod ID is invalid.');
+				idError.classList.remove('hidden');
+			} else {
+				idError.classList.add('hidden');
+			}
+			var text = activeTab === 'manifest'
+				? JSON.stringify(generateManifest(), null, 2)
+				: generateScript();
+			document.getElementById('preview').textContent = text;
+		}
+
+		function setTab(tab) {
+			activeTab = tab;
+			document.querySelectorAll('.maker-tab').forEach(function (btn) {
+				var active = btn.getAttribute('data-tab') === tab;
+				btn.classList.toggle('bg-red-400', active);
+				btn.classList.toggle('text-white', active);
+				btn.classList.toggle('bg-gray-100', !active);
+				btn.classList.toggle('dark:bg-gray-700', !active);
+				btn.classList.toggle('text-gray-700', !active);
+				btn.classList.toggle('dark:text-white', !active);
+			});
+			updatePreview();
+		}
+
+		document.querySelectorAll('.maker-tab').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				setTab(btn.getAttribute('data-tab'));
+			});
+		});
+
+		/* ---------------- zip building (store, no compression) ---------------- */
+
+		var CRC_TABLE = (function () {
+			var table = new Uint32Array(256);
+			for (var n = 0; n < 256; n++) {
+				var c = n;
+				for (var k = 0; k < 8; k++) {
+					c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+				}
+				table[n] = c >>> 0;
+			}
+			return table;
+		})();
+
+		function crc32(bytes) {
+			var crc = 0xFFFFFFFF;
+			for (var i = 0; i < bytes.length; i++) {
+				crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+			}
+			return (crc ^ 0xFFFFFFFF) >>> 0;
+		}
+
+		function makeZip(files) {
+			var encoder = new TextEncoder();
+			var chunks = [];
+			var central = [];
+			var offset = 0;
+
+			files.forEach(function (file) {
+				var nameBytes = encoder.encode(file.name);
+				var data = file.data;
+				var crc = crc32(data);
+
+				var local = new Uint8Array(30 + nameBytes.length);
+				var lv = new DataView(local.buffer);
+				lv.setUint32(0, 0x04034b50, true);
+				lv.setUint16(4, 20, true);
+				lv.setUint16(6, 0x0800, true);
+				lv.setUint16(8, 0, true);
+				lv.setUint16(10, 0, true);
+				lv.setUint16(12, 0x21, true);
+				lv.setUint32(14, crc, true);
+				lv.setUint32(18, data.length, true);
+				lv.setUint32(22, data.length, true);
+				lv.setUint16(26, nameBytes.length, true);
+				lv.setUint16(28, 0, true);
+				local.set(nameBytes, 30);
+
+				var cd = new Uint8Array(46 + nameBytes.length);
+				var cv = new DataView(cd.buffer);
+				cv.setUint32(0, 0x02014b50, true);
+				cv.setUint16(4, 20, true);
+				cv.setUint16(6, 20, true);
+				cv.setUint16(8, 0x0800, true);
+				cv.setUint16(10, 0, true);
+				cv.setUint16(12, 0, true);
+				cv.setUint16(14, 0x21, true);
+				cv.setUint32(16, crc, true);
+				cv.setUint32(20, data.length, true);
+				cv.setUint32(24, data.length, true);
+				cv.setUint16(28, nameBytes.length, true);
+				cv.setUint16(30, 0, true);
+				cv.setUint16(32, 0, true);
+				cv.setUint16(34, 0, true);
+				cv.setUint16(36, 0, true);
+				cv.setUint32(38, 0, true);
+				cv.setUint32(42, offset, true);
+				cd.set(nameBytes, 46);
+
+				chunks.push(local, data);
+				central.push(cd);
+				offset += local.length + data.length;
+			});
+
+			var centralSize = 0;
+			central.forEach(function (cd) { centralSize += cd.length; });
+
+			var end = new Uint8Array(22);
+			var ev = new DataView(end.buffer);
+			ev.setUint32(0, 0x06054b50, true);
+			ev.setUint16(4, 0, true);
+			ev.setUint16(6, 0, true);
+			ev.setUint16(8, files.length, true);
+			ev.setUint16(10, files.length, true);
+			ev.setUint32(12, centralSize, true);
+			ev.setUint32(16, offset, true);
+			ev.setUint16(20, 0, true);
+
+			return new Blob(chunks.concat(central, [end]), { type: 'application/zip' });
+		}
+
+		function buildZipBlob() {
+			var encoder = new TextEncoder();
+			return makeZip([
+				{ name: 'mod.json', data: encoder.encode(JSON.stringify(generateManifest(), null, 2)) },
+				{ name: 'main.js', data: encoder.encode(generateScript()) }
+			]);
+		}
+
+		function currentModId() {
+			var id = readMeta().id.trim();
+			if (!validModId(id)) {
+				alertBox(L('cmlmaker_invalid_id', 'The mod ID is invalid.'), 'error');
+				return '';
+			}
+			hideAlert();
+			return id;
+		}
+
+		document.getElementById('downloadZip').addEventListener('click', function () {
+			var id = currentModId();
+			if (!id) return;
+
+			var url = URL.createObjectURL(buildZipBlob());
+			var link = document.createElement('a');
+			link.href = url;
+			link.download = id + '.zip';
+			document.body.appendChild(link);
+			link.click();
+			document.body.removeChild(link);
+			setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+			dirty = false;
+			saveState();
+		});
+
+		document.getElementById('copyPreview').addEventListener('click', function () {
+			var text = document.getElementById('preview').textContent;
+			function done() { alertBox(L('cmlmaker_copied', 'Copied to clipboard.'), 'success'); }
+
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done).catch(function () { done(); });
+			} else {
+				done();
+			}
+		});
+
+		/* ---------------- 工程文件导入 / 导出 ---------------- */
+
+		function exportProject() {
+			var payload = collectState();
+			payload.format = 'cmlmaker-project';
+			payload.version = 1;
+			delete payload.dirty;
+
+			var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+			var url = URL.createObjectURL(blob);
+			var link = document.createElement('a');
+			var id = readMeta().id.trim();
+			link.href = url;
+			link.download = (validModId(id) ? id : 'cml-project') + '.cmlproj.json';
+			document.body.appendChild(link);
+			link.click();
+			document.body.removeChild(link);
+			setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+			dirty = false;
+			saveState();
+			alertBox(L('cmlmaker_export_success', 'Project file exported.'), 'success');
+		}
+
+		function applyProject(data) {
+			if (!data || typeof data !== 'object') throw new Error('invalid project');
+			if (data.format && data.format !== 'cmlmaker-project') throw new Error('invalid project format');
+
+			if (data.meta && typeof data.meta === 'object') applyMeta(data.meta);
+
+			if (Array.isArray(data.blocks)) {
+				blocks = data.blocks.filter(function (block) {
+					return block && typeof block.type === 'string';
+				});
+				blocks.forEach(function (block) {
+					var value = Number(block.uid);
+					if (!isNaN(value) && value > uid) uid = value;
+				});
+			}
+
+			var xml = typeof data.workspace === 'string' ? data.workspace : '';
+			dirty = true;
+
+			if (workspace && window.Blockly && Blockly.Xml) {
+				workspace.clear();
+				if (xml) {
+					try {
+						Blockly.Xml.domToWorkspace(textToDom(xml), workspace);
+					} catch (e) { /* 非法积木数据直接忽略 */ }
+				}
+				saveState();
+			} else {
+				saveStateWithWorkspace(xml);
+			}
+
+			renderBlocks();
+			setMode(data.mode === 'blocks' ? 'blocks' : 'simple');
+			saveState();
+			alertBox(L('cmlmaker_import_success', 'Project imported.'), 'success');
+		}
+
+		document.getElementById('exportProject').addEventListener('click', exportProject);
+
+		document.getElementById('importProject').addEventListener('click', function () {
+			document.getElementById('importFile').click();
+		});
+
+		document.getElementById('importFile').addEventListener('change', function (event) {
+			var input = event.target;
+			var file = input.files && input.files[0];
+			if (!file) return;
+
+			var reader = new FileReader();
+			reader.onload = function () {
+				try {
+					applyProject(JSON.parse(String(reader.result || '')));
+				} catch (e) {
+					alertBox(L('cmlmaker_import_failed', 'Failed to import the project file.'), 'error');
+				}
+				input.value = '';
+			};
+			reader.onerror = function () {
+				alertBox(L('cmlmaker_import_failed', 'Failed to import the project file.'), 'error');
+				input.value = '';
+			};
+			reader.readAsText(file);
+		});
+
+		window.addEventListener('beforeunload', function (event) {
+			if (!dirty || suppressUnload) return undefined;
+			event.preventDefault();
+			event.returnValue = L('cmlmaker_leave_confirm',
+				'You have unsaved changes. Export the project or download the zip first.');
+			return event.returnValue;
+		});
+
+		document.getElementById('uploadZip').addEventListener('click', function () {
+			var id = currentModId();
+			if (!id) return;
+
+			var select = document.getElementById('uploadGame');
+			var gameId = select ? select.value : '';
+			if (!gameId) {
+				alertBox(L('cmlmaker_select_game', 'Select a game...'), 'error');
+				return;
+			}
+
+			var form = new FormData();
+			form.append('id', id);
+			form.append('mod', buildZipBlob(), id + '.zip');
+
+			fetch('/api/v1/developer/games/' + encodeURIComponent(gameId) + '/mods', {
+				method: 'POST',
+				credentials: 'include',
+				body: form
+			}).then(function (response) {
+				return response.text().then(function (text) {
+					var payload = null;
+					try { payload = JSON.parse(text); } catch (e) { payload = null; }
+					return { ok: response.ok, payload: payload };
+				});
+			}).then(function (result) {
+				if (result.ok && result.payload && result.payload.result === 'OK') {
+					dirty = false;
+					saveState();
+					alertBox(L('cmlmaker_upload_success', 'Mod uploaded successfully.'), 'success');
+				} else {
+					var message = result.payload && result.payload.result
+						? result.payload.result
+						: L('cmlmaker_upload_failed', 'Failed to upload the mod.');
+					alertBox(message, 'error');
+				}
+			}).catch(function () {
+				alertBox(L('cmlmaker_upload_failed', 'Failed to upload the mod.'), 'error');
+			});
+		});
+
+		function loadGames() {
+			var hint = document.getElementById('makerLoginHint');
+			var area = document.getElementById('makerUploadArea');
+			if (!LOGGED_IN) {
+				hint.classList.remove('hidden');
+				return;
+			}
+
+			area.classList.remove('hidden');
+			fetch('/api/v1/developer/games', { credentials: 'include' })
+				.then(function (response) {
+					if (!response.ok) throw new Error('HTTP ' + response.status);
+					return response.json();
+				})
+				.then(function (payload) {
+					var select = document.getElementById('uploadGame');
+					var count = 0;
+					(payload.data || []).forEach(function (developer) {
+						(developer.games || []).forEach(function (game) {
+							var option = document.createElement('option');
+							option.value = game.id;
+							option.textContent = developer.name + ' / ' + game.name;
+							select.appendChild(option);
+							count++;
+						});
+					});
+					if (!count) document.getElementById('makerNoGames').classList.remove('hidden');
+				})
+				.catch(function () {
+					document.getElementById('makerNoGames').classList.remove('hidden');
+				});
+		}
+
+		// 切换语言会重新生成 Blockly 积木文案，先保存编辑状态再刷新页面
+		['lang-toggle', 'mobile-lang-toggle'].forEach(function (id) {
+			var el = document.getElementById(id);
+			if (el) el.addEventListener('click', function () {
+				suppressUnload = true;
+				saveState();
+				setTimeout(function () { location.reload(); }, 60);
+			});
+		});
+
+		var initial = restoreState();
+		dirty = !!(initial && initial.dirty);
+		if (initial) {
+			if (Array.isArray(initial.blocks)) {
+				blocks = initial.blocks;
+				blocks.forEach(function (block) {
+					if (block && Number(block.uid) > uid) uid = Number(block.uid);
+				});
+			}
+			applyMeta(initial.meta);
+		}
+
+		renderBlocks();
+		setTab('script');
+		loadGames();
+		setMode(initial && initial.mode === 'blocks' ? 'blocks' : 'simple');
+		saveState();
+	})();
+</script>

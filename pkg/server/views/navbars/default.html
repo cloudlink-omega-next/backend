@@ -44,7 +44,21 @@
                     <span data-i18n="nav_explore">Explore</span>
                 </a>
 
+                <a href="/mods"
+                    class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-2 text-sm font-medium rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span data-i18n="mods_market">Mod Market</span>
+                </a>
+
+                <a href="/cmlmaker"
+                    class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-2 text-sm font-medium rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span data-i18n="cmlmaker_nav">CMLMaker</span>
+                </a>
+
                 {{ if .LoggedIn }}
+                <a href="/mods/favorites"
+                    class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-2 text-sm font-medium rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span data-i18n="mods_favorites">My Favorites</span>
+                </a>
                 <a href="{{ .BaseURL }}/reports/new"
                     class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white px-3 py-2 text-sm font-medium rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                     <span data-i18n="nav_report">Report</span>
@@ -151,7 +165,21 @@
                 <span data-i18n="nav_explore">Explore</span>
             </a>
 
+            <a href="/mods"
+                class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
+                <span data-i18n="mods_market">Mod Market</span>
+            </a>
+
+            <a href="/cmlmaker"
+                class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
+                <span data-i18n="cmlmaker_nav">CMLMaker</span>
+            </a>
+
             {{ if .LoggedIn }}
+            <a href="/mods/favorites"
+                class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
+                <span data-i18n="mods_favorites">My Favorites</span>
+            </a>
             <a href="{{ .BaseURL }}/reports/new"
                 class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
                 <span data-i18n="nav_report">Report</span>

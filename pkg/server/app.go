@@ -1,8 +1,8 @@
 package server
 
 import (
-	"log"
 	"embed"
+	"log"
 	"net/http"
 	"time"
 
@@ -121,6 +121,10 @@ func New(
 	srv.App.Get("/modal", srv.Modal)
 	srv.App.Get("/about", srv.About)
 	srv.App.Get("/explore", srv.Explore)
+	srv.App.Get("/mods", srv.ModMarket)
+	srv.App.Get("/mods/favorites", srv.ModFavoritesPage)
+	srv.App.Get("/mods/:id", srv.ModMarketGame)
+	srv.App.Get("/cmlmaker", srv.CMLMaker)
 	srv.App.Get("/play/:id?", srv.Play)
 	srv.App.Get("/friends", srv.Friends)
 	srv.App.Get("/friends/requests", srv.FriendRequests)
@@ -148,6 +152,37 @@ func New(
 	srv.App.Get("/api/v1/admin/storage", func(c *fiber.Ctx) error { return apiv1.GetAdminStorage(c) })
 	srv.App.Get("/api/v1/admin/settings", func(c *fiber.Ctx) error { return apiv1.GetAdminSettings(c) })
 	srv.App.Put("/api/v1/admin/settings", func(c *fiber.Ctx) error { return apiv1.UpdateAdminSettings(c) })
+
+	// CML：游戏可用 mod 清单（加载器在进入游戏时拉取，按当前用户返回）
+	srv.App.Get("/api/v1/games/:id/mods", srv.CMLModList)
+
+	// CML：模组市场接口
+	srv.App.Get("/api/v1/games/:id/mods/market", srv.ModMarketList)
+	srv.App.Get("/api/v1/games/:id/mods/:mod/download", srv.ModDownload)
+	srv.App.Post("/api/v1/games/:id/mods/:mod/enable", srv.ModEnable)
+	srv.App.Post("/api/v1/games/:id/mods/:mod/disable", srv.ModDisable)
+	srv.App.Post("/api/v1/games/:id/mods/:mod/settings", srv.ModSaveSettings)
+
+	// CML：模组评分与评论
+	srv.App.Get("/api/v1/games/:id/mods/:mod/reviews", srv.ModReviews)
+	srv.App.Post("/api/v1/games/:id/mods/:mod/reviews", srv.ModReviewSubmit)
+	srv.App.Delete("/api/v1/games/:id/mods/:mod/reviews", srv.ModReviewDelete)
+
+	// CML：收藏、举报与版本历史
+	srv.App.Post("/api/v1/games/:id/mods/:mod/favorite", srv.ModFavoriteToggle)
+	srv.App.Delete("/api/v1/games/:id/mods/:mod/favorite", srv.ModFavoriteDelete)
+	srv.App.Get("/api/v1/games/:id/mods/:mod/versions", srv.ModVersions)
+	srv.App.Get("/api/v1/games/:id/mods/:mod/versions/:version/download", srv.ModVersionDownload)
+	srv.App.Post("/api/v1/games/:id/mods/:mod/report", srv.ModReportSubmit)
+
+	// CML：管理员模组治理
+	srv.App.Get("/api/v1/admin/mods/reports", srv.AdminModReports)
+	srv.App.Post("/api/v1/admin/mods/reports/:report/resolve", srv.AdminModReportResolve)
+	srv.App.Get("/api/v1/admin/mods/removed", srv.AdminRemovedMods)
+	srv.App.Post("/api/v1/admin/mods/:id/:mod/restore", srv.AdminModRestore)
+
+	// 开发者数据面板：模组统计趋势
+	srv.App.Get("/api/v1/developer/games/:id/mods/stats", func(c *fiber.Ctx) error { return apiv1.DeveloperModStats(c) })
 
 	// Initialize assets path
 	srv.App.Use("/assets", filesystem.New(filesystem.Config{

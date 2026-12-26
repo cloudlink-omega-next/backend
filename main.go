@@ -199,7 +199,7 @@ func main() {
 		app.Mount("/", backend.App)
 
 		// Create directories for hosted files
-		for _, folder := range []string{"projects_public", "projects_private", "developer_art", "game_art", "thumbnails"} {
+		for _, folder := range []string{"projects_public", "projects_private", "developer_art", "game_art", "thumbnails", "mods"} {
 			dir := os.Getenv("HOSTED_PATH") + "/" + folder
 			if _, err := os.Stat(dir); os.IsNotExist(err) {
 				os.Mkdir(dir, 0755)

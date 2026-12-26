@@ -257,6 +257,323 @@
     return editor;
   }
 
+  function buildModSection(game) {
+    var wrap = document.createElement('div');
+    wrap.className = 'mt-4 pt-4 border-t border-gray-200 dark:border-gray-700';
+
+    var header = document.createElement('div');
+    header.className = 'flex items-center justify-between gap-3';
+
+    var heading = document.createElement('p');
+    heading.className = 'text-sm font-semibold text-gray-700 dark:text-gray-300';
+    heading.textContent = typeof t === 'function' ? t('developer_mods') : 'Mods';
+    header.appendChild(heading);
+
+    var buttonGroup = document.createElement('div');
+    buttonGroup.className = 'flex items-center gap-2';
+
+    var statsButton = document.createElement('button');
+    statsButton.type = 'button';
+    statsButton.className = 'px-3 py-1.5 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm font-bold hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-200';
+    statsButton.textContent = typeof t === 'function' ? t('developer_mod_stats') : 'Statistics';
+    buttonGroup.appendChild(statsButton);
+
+    var upload = document.createElement('button');
+    upload.type = 'button';
+    upload.className = 'px-3 py-1.5 rounded-xl bg-red-400 text-white text-sm font-bold hover:bg-red-500 transition-all duration-200';
+    upload.textContent = typeof t === 'function' ? t('developer_mod_upload') : 'Upload Mod';
+    buttonGroup.appendChild(upload);
+    header.appendChild(buttonGroup);
+    wrap.appendChild(header);
+
+    var statsPanel = document.createElement('div');
+    statsPanel.className = 'hidden mt-3';
+    wrap.appendChild(statsPanel);
+    var statsLoaded = false;
+
+    statsButton.addEventListener('click', function () {
+      if (statsPanel.classList.contains('hidden')) {
+        statsPanel.classList.remove('hidden');
+        if (!statsLoaded) loadStats();
+      } else {
+        statsPanel.classList.add('hidden');
+      }
+    });
+
+    function statLabel(key, fallback) {
+      return typeof t === 'function' ? t(key) : fallback;
+    }
+
+    function renderStats(mods) {
+      statsPanel.textContent = '';
+
+      if (!mods || mods.length === 0) {
+        var empty = document.createElement('p');
+        empty.className = 'text-sm text-gray-500 dark:text-gray-400';
+        empty.textContent = statLabel('developer_mod_stats_empty', 'No mod statistics yet.');
+        statsPanel.appendChild(empty);
+        return;
+      }
+
+      mods.forEach(function (mod) {
+        var card = document.createElement('div');
+        card.className = 'bg-gray-50 dark:bg-gray-700/50 rounded-lg px-3 py-3';
+
+        var titleRow = document.createElement('div');
+        titleRow.className = 'flex items-center justify-between gap-2';
+
+        var title = document.createElement('span');
+        title.className = 'text-sm font-semibold text-gray-700 dark:text-gray-200 truncate';
+        title.textContent = (mod.name || mod.id) + (mod.version ? ' v' + mod.version : '');
+        titleRow.appendChild(title);
+
+        var badge = document.createElement('span');
+        var removed = mod.status === 'removed';
+        badge.className = 'flex-shrink-0 text-xs px-2 py-0.5 rounded-full ' + (removed
+          ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+          : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400');
+        badge.textContent = removed
+          ? statLabel('developer_mod_stats_removed', 'Removed')
+          : statLabel('developer_mod_stats_active', 'Active');
+        titleRow.appendChild(badge);
+        card.appendChild(titleRow);
+
+        var metrics = document.createElement('div');
+        metrics.className = 'flex flex-wrap gap-3 text-xs text-gray-600 dark:text-gray-300 mt-2';
+        var ratingText = (mod.rating ? Number(mod.rating).toFixed(1) : '-') + ' (' + (mod.reviewCount || 0) + ')';
+        [
+          [statLabel('mods_downloads', 'Downloads'), String(mod.downloads || 0)],
+          [statLabel('mods_enables', 'Enables'), String(mod.enables || 0)],
+          [statLabel('mods_favorites', 'Favorites'), String(mod.favorites || 0)],
+          [statLabel('mods_sort_rating', 'Rating'), ratingText]
+        ].forEach(function (pair) {
+          var chip = document.createElement('span');
+          chip.className = 'px-2 py-0.5 rounded-full bg-white dark:bg-gray-800';
+          chip.textContent = pair[0] + ': ' + pair[1];
+          metrics.appendChild(chip);
+        });
+        card.appendChild(metrics);
+
+        // 评分分布（5 星到 1 星）。
+        var breakdown = mod.ratingBreakdown || {};
+        var totalReviews = mod.reviewCount || 0;
+        var distWrap = document.createElement('div');
+        distWrap.className = 'mt-2 space-y-1';
+        for (var star = 5; star >= 1; star--) {
+          var count = Number(breakdown[star] || breakdown[String(star)] || 0);
+          var row = document.createElement('div');
+          row.className = 'flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400';
+
+          var label = document.createElement('span');
+          label.className = 'w-10 text-right flex-shrink-0';
+          label.textContent = star + ' \u2605';
+          row.appendChild(label);
+
+          var track = document.createElement('div');
+          track.className = 'flex-1 h-2 rounded-full bg-gray-200 dark:bg-gray-600 overflow-hidden';
+          var fill = document.createElement('div');
+          fill.className = 'h-full bg-yellow-400';
+          var pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+          row.appendChild(track);
+
+          var num = document.createElement('span');
+          num.className = 'w-8 text-right flex-shrink-0';
+          num.textContent = String(count);
+          row.appendChild(num);
+
+          distWrap.appendChild(row);
+        }
+        card.appendChild(distWrap);
+
+        // 最近 14 天趋势（按下载量绘制迷你柱状图）。
+        var trend = mod.trend || [];
+        if (trend.length) {
+          var trendTitle = document.createElement('p');
+          trendTitle.className = 'text-xs text-gray-500 dark:text-gray-400 mt-2';
+          trendTitle.textContent = statLabel('developer_mod_stats_trend', 'Last 14 days (downloads)');
+          card.appendChild(trendTitle);
+
+          var max = 0;
+          trend.forEach(function (point) { if (point.downloads > max) max = point.downloads; });
+
+          var chart = document.createElement('div');
+          chart.className = 'flex items-end gap-0.5 h-10 mt-1';
+          trend.forEach(function (point) {
+            var bar = document.createElement('div');
+            bar.className = 'flex-1 bg-red-400 rounded-sm';
+            var height = max > 0 ? Math.max(2, Math.round((point.downloads / max) * 40)) : 2;
+            bar.style.height = height + 'px';
+            bar.title = point.day + ': ' + point.downloads;
+            chart.appendChild(bar);
+          });
+          card.appendChild(chart);
+        }
+
+        card.style.marginTop = '8px';
+        statsPanel.appendChild(card);
+      });
+    }
+
+    function loadStats() {
+      statsPanel.textContent = '';
+      var loading = document.createElement('p');
+      loading.className = 'text-sm text-gray-500 dark:text-gray-400';
+      loading.textContent = statLabel('developer_mod_stats_loading', 'Loading statistics...');
+      statsPanel.appendChild(loading);
+
+      fetch('/api/v1/developer/games/' + encodeURIComponent(game.id) + '/mods/stats', { credentials: 'include' })
+        .then(function (res) { return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          if (data && data.result === 'OK' && data.data) {
+            statsLoaded = true;
+            renderStats(data.data.mods);
+          } else {
+            statsPanel.textContent = '';
+            var failed = document.createElement('p');
+            failed.className = 'text-sm text-red-500';
+            failed.textContent = statLabel('developer_mod_stats_failed', 'Failed to load statistics.');
+            statsPanel.appendChild(failed);
+          }
+        })
+        .catch(function () {
+          statsPanel.textContent = '';
+          var failed = document.createElement('p');
+          failed.className = 'text-sm text-red-500';
+          failed.textContent = statLabel('developer_mod_stats_failed', 'Failed to load statistics.');
+          statsPanel.appendChild(failed);
+        });
+    }
+
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.zip,application/zip';
+    input.className = 'hidden';
+    wrap.appendChild(input);
+
+    var hint = document.createElement('p');
+    hint.className = 'text-xs text-gray-500 dark:text-gray-400 mt-1';
+    hint.textContent = typeof t === 'function'
+      ? t('developer_mod_hint')
+      : 'Upload a .zip that contains mod.json at its root. The mod ID is read from the "id" field.';
+    wrap.appendChild(hint);
+
+    var list = document.createElement('div');
+    list.className = 'mt-2 space-y-1';
+    wrap.appendChild(list);
+
+    function renderList(mods) {
+      list.textContent = '';
+
+      if (!mods || mods.length === 0) {
+        var empty = document.createElement('p');
+        empty.className = 'text-sm text-gray-500 dark:text-gray-400';
+        empty.textContent = typeof t === 'function' ? t('developer_mod_none') : 'No mods uploaded yet.';
+        list.appendChild(empty);
+        return;
+      }
+
+      mods.forEach(function (mod) {
+        var row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 text-sm bg-gray-50 dark:bg-gray-700/50 rounded-lg px-3 py-2';
+
+        var info = document.createElement('span');
+        info.className = 'text-gray-700 dark:text-gray-300 truncate';
+        info.textContent = (mod.name || mod.id) + (mod.version ? ' v' + mod.version : '') + ' (' + mod.id + ')';
+        row.appendChild(info);
+
+        if (mod.warnings && mod.warnings.length) {
+          var warn = document.createElement('span');
+          warn.className = 'flex-shrink-0 text-xs px-2 py-0.5 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400';
+          warn.textContent = typeof t === 'function' ? t('mods_warning_badge') : 'Security notice';
+          warn.title = mod.warnings.join('\n');
+          row.appendChild(warn);
+        }
+
+        var download = document.createElement('a');
+        download.href = '/api/v1/games/' + encodeURIComponent(game.id) + '/mods/' + encodeURIComponent(mod.id) + '/download';
+        download.className = 'flex-shrink-0 text-red-500 dark:text-red-400 font-semibold hover:underline';
+        download.textContent = typeof t === 'function' ? t('developer_mod_download') : 'Download';
+        row.appendChild(download);
+
+        list.appendChild(row);
+      });
+    }
+
+    function showLoadError() {
+      list.textContent = '';
+      var failed = document.createElement('p');
+      failed.className = 'text-sm text-red-500';
+      failed.textContent = typeof t === 'function' ? t('developer_mod_load_failed') : 'Failed to load mods.';
+      list.appendChild(failed);
+    }
+
+    function loadMods() {
+      fetch('/api/v1/developer/games/' + encodeURIComponent(game.id) + '/mods', { credentials: 'include' })
+        .then(function (res) { return res.json().catch(function () { return {}; }); })
+        .then(function (data) {
+          if (data && data.result === 'OK') {
+            renderList(data.data);
+          } else {
+            showLoadError();
+          }
+        })
+        .catch(showLoadError);
+    }
+
+    upload.addEventListener('click', function () {
+      input.click();
+    });
+
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+
+      var data = new FormData();
+      data.append('mod', file);
+
+      upload.disabled = true;
+      upload.textContent = typeof t === 'function' ? t('developer_mod_uploading') : 'Uploading...';
+
+      fetch('/api/v1/developer/games/' + encodeURIComponent(game.id) + '/mods', {
+        method: 'POST',
+        credentials: 'include',
+        body: data
+      })
+        .then(function (res) { return res.json().catch(function () { return {}; }); })
+        .then(function (result) {
+          upload.disabled = false;
+          upload.textContent = typeof t === 'function' ? t('developer_mod_upload') : 'Upload Mod';
+          input.value = '';
+
+          if (!result || typeof result.result !== 'string' || result.result.indexOf('OK') !== 0) {
+            showAlert((result && result.result) || 'Failed to upload the mod.', 'error');
+            return;
+          }
+
+          showAlert(typeof t === 'function' ? t('developer_mod_upload_success') : 'Mod uploaded successfully.', 'success');
+
+          var warnings = result.data && result.data.warnings;
+          if (warnings && warnings.length) {
+            var prefix = typeof t === 'function' ? t('developer_mod_upload_warning') : 'Uploaded, but the security scan flagged: ';
+            showAlert(prefix + warnings.join('; '), 'error');
+          }
+
+          loadMods();
+        })
+        .catch(function () {
+          upload.disabled = false;
+          upload.textContent = typeof t === 'function' ? t('developer_mod_upload') : 'Upload Mod';
+          input.value = '';
+          showAlert(typeof t === 'function' ? t('developer_mod_upload_failed') : 'Failed to upload the mod.', 'error');
+        });
+    });
+
+    loadMods();
+    return wrap;
+  }
+
   function buildGameCard(game) {
     var card = document.createElement('div');
     card.className = 'bg-white dark:bg-gray-800 p-4 rounded shadow';
@@ -332,6 +649,8 @@
       });
       card.appendChild(toggle);
     }
+
+    card.appendChild(buildModSection(game));
 
     return card;
   }

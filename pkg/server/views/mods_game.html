@@ -1,0 +1,658 @@
+<div class="container mx-auto px-4 py-6">
+	<a href="/mods"
+		class="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors">
+		&larr; <span data-i18n="mods_market">Mod Market</span>
+	</a>
+
+	<div class="flex flex-col sm:flex-row items-center gap-4 mt-4 mb-6">
+		{{ if .GameThumbnail }}
+		<img src="{{ .GameThumbnail }}" alt="{{ .GameName }}" class="w-24 h-24 object-cover rounded-xl">
+		{{ else }}
+		<img src="/assets/static/img/blank.png" alt="{{ .GameName }}" class="w-24 h-24 object-cover rounded-xl">
+		{{ end }}
+		<div class="text-center sm:text-left">
+			<h1 class="text-3xl font-bold dark:text-white">{{ .GameName }}</h1>
+			<p class="text-gray-600 dark:text-gray-400">{{ .GameDeveloper }}</p>
+			{{ if .GameDescription }}
+			<p class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">{{ .GameDescription }}</p>
+			{{ end }}
+		</div>
+	</div>
+
+	<div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-sm text-gray-600 dark:text-gray-300" data-i18n="mods_changes_hint">
+		Changes take effect the next time you launch the game. Installed mods are loaded by the
+		CloudLink Mod Loader inside the game, so you can enable or disable them per account.
+	</div>
+
+	<form method="get" action="/mods/{{ .GameID }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-4">
+		{{ if .Sort }}<input type="hidden" name="sort" value="{{ .Sort }}">{{ end }}
+		{{ if .FavOnly }}<input type="hidden" name="fav" value="1">{{ end }}
+		<input type="text" name="q" value="{{ .Query }}" maxlength="64"
+			placeholder="Search mods..."
+			class="flex-1 px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-white">
+		<button type="submit"
+			class="px-4 py-2 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all duration-200">
+			<span data-i18n="mods_search">Search</span>
+		</button>
+	</form>
+
+	<div class="flex flex-wrap items-center gap-2 text-sm mt-3 mb-2">
+		<span class="text-gray-500 dark:text-gray-400" data-i18n="mods_sort_by">Sort by</span>
+		{{ if $.LoggedIn }}
+		<a href="{{ .FavURL }}"
+			class="px-3 py-1 rounded-full ring-1 ring-inset transition-colors {{ if .FavOnly }}bg-yellow-500 text-white ring-yellow-500{{ else }}ring-gray-300 dark:ring-gray-600 text-gray-600 dark:text-gray-300 hover:text-yellow-500{{ end }}">
+			&#9733; <span data-i18n="mods_favorites_only">Favorites only</span>
+		</a>
+		{{ end }}
+		<a href="{{ .SortURLDefault }}"
+			class="px-3 py-1 rounded-full ring-1 ring-inset transition-colors {{ if not .Sort }}bg-red-500 text-white ring-red-500{{ else }}ring-gray-300 dark:ring-gray-600 text-gray-600 dark:text-gray-300 hover:text-red-500{{ end }}">
+			<span data-i18n="mods_sort_default">Default</span>
+		</a>
+		<a href="{{ .SortURLName }}"
+			class="px-3 py-1 rounded-full ring-1 ring-inset transition-colors {{ if eq .Sort "name" }}bg-red-500 text-white ring-red-500{{ else }}ring-gray-300 dark:ring-gray-600 text-gray-600 dark:text-gray-300 hover:text-red-500{{ end }}">
+			<span data-i18n="mods_sort_name">Name</span>
+		</a>
+		<a href="{{ .SortURLDownloads }}"
+			class="px-3 py-1 rounded-full ring-1 ring-inset transition-colors {{ if eq .Sort "downloads" }}bg-red-500 text-white ring-red-500{{ else }}ring-gray-300 dark:ring-gray-600 text-gray-600 dark:text-gray-300 hover:text-red-500{{ end }}">
+			<span data-i18n="mods_sort_downloads">Downloads</span>
+		</a>
+		<a href="{{ .SortURLRating }}"
+			class="px-3 py-1 rounded-full ring-1 ring-inset transition-colors {{ if eq .Sort "rating" }}bg-red-500 text-white ring-red-500{{ else }}ring-gray-300 dark:ring-gray-600 text-gray-600 dark:text-gray-300 hover:text-red-500{{ end }}">
+			<span data-i18n="mods_sort_rating">Rating</span>
+		</a>
+		<span class="ml-auto text-gray-500 dark:text-gray-400">
+			<span data-i18n="mods_results">Results</span>: {{ .ModCount }}
+		</span>
+	</div>
+
+	<div class="flex flex-col gap-3 mt-4">
+		{{ range .Mods }}
+		<div class="mod-card bg-white dark:bg-gray-800 rounded-xl p-4 flex flex-col gap-3">
+			<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+				<div class="min-w-0">
+					<div class="flex flex-wrap items-center gap-2">
+						<h3 class="text-lg font-bold text-gray-800 dark:text-white truncate" title="{{ .Name }}">{{ .Name }}</h3>
+						{{ if .Version }}
+						<span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">v{{ .Version }}</span>
+						{{ end }}
+						{{ if .DefaultEnabled }}
+						<span class="text-xs px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400" data-i18n="mods_default">Default</span>
+						{{ end }}
+						{{ if .HasWarnings }}
+						<span class="text-xs px-2 py-0.5 rounded-full bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400" data-i18n="mods_warning_badge">Security notice</span>
+						{{ end }}
+					</div>
+					{{ if .Description }}
+					<p class="text-sm text-gray-600 dark:text-gray-300 mt-1">{{ .Description }}</p>
+					{{ end }}
+					{{ if .Author }}
+					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1"><span data-i18n="mods_by">by</span> {{ .Author }}</p>
+					{{ end }}
+					<div class="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400 mt-2">
+						<span title="Downloads">&darr; <span data-i18n="mods_downloads">Downloads</span>: {{ .Downloads }}</span>
+						<span title="Enables">&#9881; <span data-i18n="mods_enables">Enables</span>: {{ .Enables }}</span>
+						<span title="Favorites">&#9733; <span data-i18n="mods_favorites">Favorites</span>: <span class="mod-favorite-count">{{ .FavoriteCount }}</span></span>
+						<span class="mod-rating">
+							&#9733;
+							{{ if .Rating }}{{ .Rating }} <span class="mod-review-count">({{ .ReviewCount }})</span>{{ else }}<span data-i18n="mods_no_rating">No ratings yet</span><span class="mod-review-count hidden">(0)</span>{{ end }}
+						</span>
+					</div>
+					{{ if .Permissions }}
+					<div class="flex flex-wrap items-center gap-1 mt-2">
+						{{ range .Permissions }}
+						<span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">{{ . }}</span>
+						{{ end }}
+					</div>
+					{{ end }}
+					{{ if .HasWarnings }}
+					<div class="mt-2 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 p-3 text-xs text-yellow-800 dark:text-yellow-300">
+						<p class="font-bold" data-i18n="mods_warning_title">This mod was flagged during security scanning:</p>
+						<ul class="list-disc ml-5 mt-1">
+							{{ range .Warnings }}<li>{{ . }}</li>{{ end }}
+						</ul>
+					</div>
+					{{ end }}
+
+					{{ if .Versions }}
+					<details class="mt-2 text-xs text-gray-600 dark:text-gray-300">
+						<summary class="cursor-pointer font-bold" data-i18n="mods_versions">Version history</summary>
+						<div class="flex flex-wrap gap-2 mt-2">
+							{{ range .Versions }}
+							<a href="{{ .DownloadURL }}" class="px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:text-red-500">v{{ .Version }}</a>
+							{{ end }}
+						</div>
+					</details>
+					{{ end }}
+				</div>
+
+				<div class="flex items-center gap-2 flex-shrink-0 flex-wrap">
+					{{ if $.LoggedIn }}
+					<button type="button" data-mod-id="{{ .ID }}" data-favorited="{{ if .Favorited }}true{{ else }}false{{ end }}" onclick="toggleFavorite(this)"
+						class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+						<span class="favorite-icon">{{ if .Favorited }}&#9733;{{ else }}&#9734;{{ end }}</span>
+						<span class="favorite-label" data-i18n="{{ if .Favorited }}mods_favorited{{ else }}mods_favorite{{ end }}">{{ if .Favorited }}Favorited{{ else }}Favorite{{ end }}</span>
+					</button>
+					{{ end }}
+
+					<button type="button" data-mod-id="{{ .ID }}" onclick="toggleReviews(this)"
+						class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+						&#9733; <span data-i18n="mods_reviews">Reviews</span>
+						<span class="review-toggle-count">({{ .ReviewCount }})</span>
+					</button>
+
+					{{ if $.LoggedIn }}
+					<button type="button" data-mod-id="{{ .ID }}" data-mod-name="{{ .Name }}" onclick="openReport(this)"
+						class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+						<span data-i18n="mods_report">Report</span>
+					</button>
+					{{ end }}
+
+					<a href="/api/v1/games/{{ $.GameID }}/mods/{{ .ID }}/download"
+						class="px-3 py-2 rounded-xl font-bold ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200 text-center">
+						<span data-i18n="mods_download">Download</span>
+					</a>
+
+					{{ if $.LoggedIn }}
+					<button type="button" data-mod-id="{{ .ID }}" data-enabled="{{ .Enabled }}" onclick="toggleMod(this)"
+						class="mod-toggle flex-shrink-0 px-4 py-2 rounded-xl font-bold text-white transition-all duration-200 {{ if .Enabled }}bg-green-500 hover:bg-green-600{{ else }}bg-gray-400 hover:bg-gray-500{{ end }}">
+						<span data-i18n="{{ if .Enabled }}mods_enabled{{ else }}mods_disabled{{ end }}">{{ if .Enabled }}Enabled{{ else }}Disabled{{ end }}</span>
+					</button>
+					{{ else }}
+					<a href="/accounts/login?redirect={{ $.BaseURL }}/mods/{{ $.GameID }}"
+						class="flex-shrink-0 px-4 py-2 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all duration-200 text-center">
+						<span data-i18n="mods_sign_in">Sign in to enable</span>
+					</a>
+					{{ end }}
+				</div>
+			</div>
+
+			{{ if .HasSettings }}
+			<div>
+				{{ if $.LoggedIn }}
+				<details class="rounded-xl bg-gray-50 dark:bg-gray-900/40 p-3">
+					<summary class="cursor-pointer text-sm font-bold text-gray-700 dark:text-gray-200" data-i18n="mods_settings">Mod settings</summary>
+					<form class="mod-settings-form mt-3 flex flex-col gap-3" data-mod-id="{{ .ID }}" onsubmit="saveModSettings(event, this)">
+						{{ range .Settings }}
+						<label class="flex flex-col gap-1 text-sm">
+							<span class="font-bold text-gray-700 dark:text-gray-200">{{ .Label }}</span>
+							{{ if eq .Type "boolean" }}
+							<input type="checkbox" name="{{ .Key }}" class="h-4 w-4" {{ if .Checked }}checked{{ end }}>
+							{{ else if eq .Type "number" }}
+							<input type="number" step="any" name="{{ .Key }}" value="{{ .Text }}"
+								class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-white">
+							{{ else }}
+							<input type="text" name="{{ .Key }}" value="{{ .Text }}"
+								class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-white">
+							{{ end }}
+							{{ if .Hint }}<span class="text-xs text-gray-500 dark:text-gray-400">{{ .Hint }}</span>{{ end }}
+						</label>
+						{{ end }}
+						<div class="flex items-center gap-3">
+							<button type="submit"
+								class="px-3 py-2 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all duration-200">
+								<span data-i18n="mods_settings_save">Save settings</span>
+							</button>
+							<span class="mod-settings-status text-xs text-gray-600 dark:text-gray-300"></span>
+						</div>
+					</form>
+				</details>
+				{{ else }}
+				<p class="text-xs text-gray-500 dark:text-gray-400" data-i18n="mods_settings_sign_in_hint">Sign in to change this mod's settings.</p>
+				{{ end }}
+			</div>
+			{{ end }}
+
+			<div class="mod-reviews hidden rounded-xl bg-gray-50 dark:bg-gray-900/40 p-3" data-mod-id="{{ .ID }}">
+				<div class="mod-reviews-summary text-sm font-bold text-gray-700 dark:text-gray-200"></div>
+				<div class="mod-reviews-list flex flex-col gap-2 mt-2"></div>
+
+				{{ if $.LoggedIn }}
+				<form class="mod-review-form mt-3 flex flex-col gap-2" data-mod-id="{{ .ID }}" onsubmit="submitReview(event, this)">
+					<label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+						<span data-i18n="mods_review_rating">Your rating</span>
+						<select name="rating"
+							class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-white">
+							<option value="5">&#9733;&#9733;&#9733;&#9733;&#9733;</option>
+							<option value="4">&#9733;&#9733;&#9733;&#9733;&#9734;</option>
+							<option value="3">&#9733;&#9733;&#9733;&#9734;&#9734;</option>
+							<option value="2">&#9733;&#9733;&#9734;&#9734;&#9734;</option>
+							<option value="1">&#9733;&#9734;&#9734;&#9734;&#9734;</option>
+						</select>
+					</label>
+					<textarea name="content" rows="3" maxlength="1000" placeholder="Share your thoughts about this mod..."
+						class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-white"></textarea>
+					<div class="flex items-center gap-3">
+						<button type="submit"
+							class="px-3 py-2 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all duration-200">
+							<span data-i18n="mods_review_submit">Post review</span>
+						</button>
+						<button type="button" onclick="deleteReview(this)"
+							class="hidden px-3 py-2 rounded-xl font-bold text-red-600 dark:text-red-400 ring-1 ring-inset ring-red-300 dark:ring-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all duration-200">
+							<span data-i18n="mods_review_delete">Delete my review</span>
+						</button>
+						<span class="mod-review-status text-xs text-gray-600 dark:text-gray-300"></span>
+					</div>
+				</form>
+				{{ else }}
+				<p class="mt-3 text-xs text-gray-500 dark:text-gray-400" data-i18n="mods_review_sign_in">Sign in to rate and review this mod.</p>
+				{{ end }}
+			</div>
+		</div>
+		{{ end }}
+
+		{{ if not .Mods }}
+		<div class="bg-white dark:bg-gray-800 rounded-xl p-8 text-center text-gray-600 dark:text-gray-300">
+			{{ if .FavOnly }}
+			<span data-i18n="mods_no_favorites">You have not favorited any mods in this game.</span>
+			{{ else if .Query }}
+			<span data-i18n="mods_no_results">No mods matched your search.</span>
+			{{ else }}
+			<span data-i18n="mods_no_mods">This game does not have any mods yet.</span>
+			{{ end }}
+		</div>
+		{{ end }}
+	</div>
+
+	{{ if gt .TotalPages 1 }}
+	<div class="flex items-center justify-center gap-3 mt-8">
+		{{ if .HasPrev }}
+		<a href="{{ .PrevURL }}"
+			class="px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+			&larr; <span data-i18n="mods_prev">Previous</span>
+		</a>
+		{{ end }}
+		<span class="text-sm text-gray-500 dark:text-gray-400">
+			<span data-i18n="mods_page">Page</span> {{ .Page }} / {{ .TotalPages }}
+		</span>
+		{{ if .HasNext }}
+		<a href="{{ .NextURL }}"
+			class="px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+			<span data-i18n="mods_next">Next</span> &rarr;
+		</a>
+		{{ end }}
+	</div>
+	{{ end }}
+
+	<div class="flex flex-row items-center justify-center gap-3 mt-8">
+		<a href="/mods"
+			class="px-4 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+			<span data-i18n="mods_back">Back to Market</span>
+		</a>
+		<a href="/play/{{ .GameID }}"
+			class="px-4 py-2 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all duration-200">
+			<span data-i18n="mods_play">Play</span> {{ .GameName }}
+		</a>
+	</div>
+</div>
+
+<div id="mod-report-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+	<div class="bg-white dark:bg-gray-800 rounded-xl p-4 w-full max-w-md flex flex-col gap-3">
+		<h3 class="text-lg font-bold text-gray-800 dark:text-white"><span data-i18n="mods_report">Report</span> <span id="mod-report-name" class="text-red-500"></span></h3>
+		<select id="mod-report-reason" class="rounded-xl border p-2 bg-white dark:bg-gray-700 text-gray-800 dark:text-white">
+			<option value="spam" data-i18n="mods_reason_spam">Spam</option>
+			<option value="malware" data-i18n="mods_reason_malware">Malware or unsafe code</option>
+			<option value="inappropriate" data-i18n="mods_reason_inappropriate">Inappropriate content</option>
+			<option value="broken" data-i18n="mods_reason_broken">Broken or non-functional</option>
+			<option value="copyright" data-i18n="mods_reason_copyright">Copyright violation</option>
+			<option value="other" data-i18n="mods_reason_other">Other</option>
+		</select>
+		<textarea id="mod-report-details" rows="4" maxlength="1000" class="rounded-xl border p-2 bg-white dark:bg-gray-700 text-gray-800 dark:text-white"></textarea>
+		<div class="flex justify-end gap-2">
+			<button type="button" onclick="closeReport()" class="px-3 py-2 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-white" data-i18n="mods_report_cancel">Cancel</button>
+			<button type="button" id="mod-report-submit" onclick="submitReport()" class="px-3 py-2 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600" data-i18n="mods_report_submit">Submit</button>
+		</div>
+	</div>
+</div>
+
+<script>
+	var MOD_MARKET_GAME_ID = '{{ .GameID }}';
+	var MOD_TOGGLE_ENABLED_CLASS = 'mod-toggle flex-shrink-0 px-4 py-2 rounded-xl font-bold text-white transition-all duration-200 bg-green-500 hover:bg-green-600';
+	var MOD_TOGGLE_DISABLED_CLASS = 'mod-toggle flex-shrink-0 px-4 py-2 rounded-xl font-bold text-white transition-all duration-200 bg-gray-400 hover:bg-gray-500';
+
+	function modApiUrl(modId, suffix) {
+		return '/api/v1/games/' + encodeURIComponent(MOD_MARKET_GAME_ID) +
+			'/mods/' + encodeURIComponent(modId) + '/' + suffix;
+	}
+
+	function renderModToggle(button, enabled) {
+		button.dataset.enabled = enabled ? 'true' : 'false';
+		var label = button.querySelector('span');
+		if (label) {
+			label.setAttribute('data-i18n', enabled ? 'mods_enabled' : 'mods_disabled');
+			label.textContent = t(enabled ? 'mods_enabled' : 'mods_disabled');
+		}
+		button.className = enabled ? MOD_TOGGLE_ENABLED_CLASS : MOD_TOGGLE_DISABLED_CLASS;
+	}
+
+	async function toggleMod(button) {
+		var modId = button.dataset.modId;
+		var enable = button.dataset.enabled !== 'true';
+		button.disabled = true;
+
+		try {
+			var res = await fetch(modApiUrl(modId, enable ? 'enable' : 'disable'), {
+				method: 'POST',
+				credentials: 'same-origin'
+			});
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			renderModToggle(button, enable);
+		} catch (err) {
+			alert(t('mods_toggle_failed') + err.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+
+	async function saveModSettings(event, form) {
+		event.preventDefault();
+		var modId = form.dataset.modId;
+		var status = form.querySelector('.mod-settings-status');
+		var submit = form.querySelector('button[type="submit"]');
+		var settings = {};
+
+		Array.prototype.forEach.call(form.elements, function (el) {
+			if (!el.name) return;
+			if (el.type === 'checkbox') {
+				settings[el.name] = el.checked;
+			} else if (el.type === 'number') {
+				var num = Number(el.value);
+				settings[el.name] = isNaN(num) ? el.value : num;
+			} else {
+				settings[el.name] = el.value;
+			}
+		});
+
+		if (submit) submit.disabled = true;
+		if (status) status.textContent = '';
+
+		try {
+			var res = await fetch(modApiUrl(modId, 'settings'), {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ settings: settings })
+			});
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			if (status) status.textContent = t('mods_settings_saved');
+		} catch (err) {
+			if (status) status.textContent = t('mods_settings_failed') + err.message;
+		} finally {
+			if (submit) submit.disabled = false;
+		}
+	}
+
+	function reviewStars(rating) {
+		var filled = Math.max(0, Math.min(5, Number(rating) || 0));
+		return '\u2605'.repeat(filled) + '\u2606'.repeat(5 - filled);
+	}
+
+	function toggleReviews(button) {
+		var card = button.closest('.mod-card');
+		var panel = card ? card.querySelector('.mod-reviews') : null;
+		if (!panel) return;
+
+		var opening = panel.classList.contains('hidden');
+		panel.classList.toggle('hidden');
+		if (opening && panel.dataset.loaded !== 'true') {
+			loadReviews(button.dataset.modId);
+		}
+	}
+
+	async function loadReviews(modId) {
+		var panel = document.querySelector('.mod-reviews[data-mod-id="' + modId + '"]');
+		if (!panel) return;
+		var summary = panel.querySelector('.mod-reviews-summary');
+		if (summary) summary.textContent = t('mods_reviews_loading');
+
+		try {
+			var res = await fetch(modApiUrl(modId, 'reviews'), { credentials: 'same-origin' });
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			renderReviews(panel, data.data);
+		} catch (err) {
+			if (summary) summary.textContent = t('mods_reviews_failed') + err.message;
+		}
+	}
+
+	function renderReviews(panel, payload) {
+		panel.dataset.loaded = 'true';
+
+		var summary = payload.summary || {};
+		var summaryEl = panel.querySelector('.mod-reviews-summary');
+		if (summaryEl) {
+			summaryEl.textContent = summary.count > 0
+				? reviewStars(Math.round(summary.average)) + ' ' + (summary.text || summary.average) + ' / 5 (' + summary.count + ')'
+				: t('mods_no_rating');
+		}
+
+		var list = panel.querySelector('.mod-reviews-list');
+		if (list) {
+			list.textContent = '';
+			(payload.reviews || []).forEach(function (review) {
+				var item = document.createElement('div');
+				item.className = 'rounded-xl bg-white dark:bg-gray-800 p-3 text-sm text-gray-700 dark:text-gray-200';
+
+				var header = document.createElement('div');
+				header.className = 'flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400';
+
+				var name = document.createElement('span');
+				name.className = 'font-bold text-gray-700 dark:text-gray-200';
+				name.textContent = review.username;
+				header.appendChild(name);
+
+				var stars = document.createElement('span');
+				stars.className = 'text-yellow-500';
+				stars.textContent = reviewStars(review.rating);
+				header.appendChild(stars);
+
+				var when = document.createElement('span');
+				var rawDate = review.updatedAt || review.createdAt || '';
+				when.textContent = rawDate ? new Date(rawDate).toLocaleString() : '';
+				header.appendChild(when);
+
+				item.appendChild(header);
+
+				if (review.content) {
+					var content = document.createElement('p');
+					content.className = 'mt-1 whitespace-pre-wrap break-words';
+					content.textContent = review.content;
+					item.appendChild(content);
+				}
+
+				list.appendChild(item);
+			});
+
+			if (!(payload.reviews || []).length) {
+				var empty = document.createElement('p');
+				empty.className = 'text-xs text-gray-500 dark:text-gray-400';
+				empty.textContent = t('mods_reviews_empty');
+				list.appendChild(empty);
+			}
+		}
+
+		// 同步卡片上的评论数量。
+		var card = panel.closest('.mod-card');
+		if (card) {
+			var badge = card.querySelector('.review-toggle-count');
+			if (badge) badge.textContent = '(' + (summary.count || 0) + ')';
+			var ratingCount = card.querySelector('.mod-review-count');
+			if (ratingCount) {
+				ratingCount.textContent = '(' + (summary.count || 0) + ')';
+				ratingCount.classList.remove('hidden');
+			}
+		}
+
+		// 回填当前用户的评论，并切换删除按钮。
+		var form = panel.querySelector('.mod-review-form');
+		if (form) {
+			var mine = (payload.reviews || []).filter(function (item) { return item.mine; })[0];
+			var deleteButton = form.querySelector('button[type="button"]');
+			if (mine) {
+				if (form.elements.rating) form.elements.rating.value = String(mine.rating || 5);
+				if (form.elements.content) form.elements.content.value = mine.content || '';
+				if (deleteButton) deleteButton.classList.remove('hidden');
+			} else {
+				if (form.elements.content) form.elements.content.value = '';
+				if (deleteButton) deleteButton.classList.add('hidden');
+			}
+		}
+	}
+
+	async function submitReview(event, form) {
+		event.preventDefault();
+		var modId = form.dataset.modId;
+		var status = form.querySelector('.mod-review-status');
+		var submit = form.querySelector('button[type="submit"]');
+		var rating = Number(form.elements.rating.value);
+		var content = form.elements.content.value;
+
+		if (submit) submit.disabled = true;
+		if (status) status.textContent = '';
+
+		try {
+			var res = await fetch(modApiUrl(modId, 'reviews'), {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ rating: rating, content: content })
+			});
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			if (status) status.textContent = t('mods_review_saved');
+			renderReviews(form.closest('.mod-reviews'), data.data);
+		} catch (err) {
+			if (status) status.textContent = t('mods_review_failed') + err.message;
+		} finally {
+			if (submit) submit.disabled = false;
+		}
+	}
+
+	async function deleteReview(button) {
+		var form = button.closest('form');
+		if (!form) return;
+		if (!window.confirm(t('mods_review_delete_confirm'))) return;
+
+		var modId = form.dataset.modId;
+		var status = form.querySelector('.mod-review-status');
+		if (status) status.textContent = '';
+
+		try {
+			var res = await fetch(modApiUrl(modId, 'reviews'), {
+				method: 'DELETE',
+				credentials: 'same-origin'
+			});
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			if (status) status.textContent = t('mods_review_deleted');
+			renderReviews(form.closest('.mod-reviews'), data.data);
+		} catch (err) {
+			if (status) status.textContent = t('mods_review_failed') + err.message;
+		}
+	}
+
+	var reportModId = '';
+
+	function renderFavorite(button, favorited) {
+		button.dataset.favorited = favorited ? 'true' : 'false';
+		var icon = button.querySelector('.favorite-icon');
+		if (icon) icon.textContent = favorited ? '★' : '☆';
+		var label = button.querySelector('.favorite-label');
+		if (label) {
+			label.setAttribute('data-i18n', favorited ? 'mods_favorited' : 'mods_favorite');
+			label.textContent = t(favorited ? 'mods_favorited' : 'mods_favorite');
+		}
+	}
+
+	async function toggleFavorite(button) {
+		var modId = button.dataset.modId;
+		button.disabled = true;
+		try {
+			var res = await fetch(modApiUrl(modId, 'favorite'), {
+				method: 'POST',
+				credentials: 'same-origin'
+			});
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			renderFavorite(button, !!data.favorited);
+			var card = button.closest('.mod-card');
+			var counter = card ? card.querySelector('.mod-favorite-count') : null;
+			if (counter && typeof data.count === 'number') counter.textContent = String(data.count);
+		} catch (err) {
+			alert(t('mods_favorite_failed') + err.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+
+	function openReport(button) {
+		reportModId = button.dataset.modId || '';
+		var name = document.getElementById('mod-report-name');
+		if (name) name.textContent = button.dataset.modName || '';
+		var details = document.getElementById('mod-report-details');
+		if (details) details.value = '';
+		var modal = document.getElementById('mod-report-modal');
+		if (modal) modal.classList.remove('hidden');
+	}
+
+	function closeReport() {
+		var modal = document.getElementById('mod-report-modal');
+		if (modal) modal.classList.add('hidden');
+	}
+
+	async function submitReport() {
+		if (!reportModId) {
+			closeReport();
+			return;
+		}
+
+		var reasonEl = document.getElementById('mod-report-reason');
+		var detailsEl = document.getElementById('mod-report-details');
+		var submit = document.getElementById('mod-report-submit');
+		if (submit) submit.disabled = true;
+
+		try {
+			var res = await fetch(modApiUrl(reportModId, 'report'), {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					reason: reasonEl ? reasonEl.value : 'other',
+					details: detailsEl ? detailsEl.value : ''
+				})
+			});
+			var data = {};
+			try { data = await res.json(); } catch (e) { data = {}; }
+			if (!res.ok || !data.ok) {
+				throw new Error(data.error || ('HTTP ' + res.status));
+			}
+			closeReport();
+			alert(t('mods_report_thanks'));
+		} catch (err) {
+			alert(t('mods_report_failed') + err.message);
+		} finally {
+			if (submit) submit.disabled = false;
+		}
+	}
+</script>
+
+<script src="/assets/js/modals.js"></script>

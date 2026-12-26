@@ -196,7 +196,15 @@ func (s *Server) Blocklist(c *fiber.Ctx) error {
 }
 
 func (s *Server) Notifications(c *fiber.Ctx) error {
+	// 未登录时直接跳转到登录页，避免直接解引用空 claims 导致 500。
+	if !s.Authorization.ValidFromNormal(c) {
+		return c.Redirect("/accounts/login?redirect=/friends/notifications")
+	}
+
 	claims := s.Authorization.GetNormalClaims(c)
+	if claims == nil {
+		return c.Redirect("/accounts/login?redirect=/friends/notifications")
+	}
 
 	user, err := s.Accounts.DB.GetUser(claims.ULID)
 	if err == gorm.ErrRecordNotFound || user == nil {

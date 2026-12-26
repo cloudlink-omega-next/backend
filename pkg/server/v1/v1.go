@@ -115,6 +115,14 @@ func New(s *structs.Server) *APIv1 {
 	// Update game visibility
 	dev_group.Put("/games/:id/visibility", api.UpdateGameVisibility)
 
+	// List the mods of one of the caller's games. Kept outside the throttled
+	// developer group because the dashboard fetches one list per game card.
+	api.App.Get("/developer/games/:id/mods", api.GetGameMods)
+
+	// Upload or update a mod for one of the caller's games. Also kept outside
+	// the throttled developer group so bulk uploads are not rejected.
+	api.App.Post("/developer/games/:id/mods", api.UploadMod)
+
 	// Mount the developer group
 	api.App.Mount("/developer", dev_group)
 

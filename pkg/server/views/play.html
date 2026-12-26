@@ -29,12 +29,20 @@
 		</div>
 		<div class="flex flex-row items-center justify-between gap-2 w-auto mx-2 my-5 dark:text-white">
 			<p data-i18n="play_copyright">© 1 April 2025.</p>
-			<a href="/reports/new"
-				class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 hover:bg-red-400 dark:hover:bg-red-400 hover:text-white hover:font-bold dark:text-white transition-all duration-200">
-				<span class="flex items-center justify-center gap-2">
-					<span data-i18n="play_report">Report</span>
-				</span>
-			</a>
+			<div class="flex flex-row items-center gap-2">
+				<a href="/mods/{{ .ID }}"
+					class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 hover:bg-red-400 dark:hover:bg-red-400 hover:text-white hover:font-bold dark:text-white transition-all duration-200">
+					<span class="flex items-center justify-center gap-2">
+						<span data-i18n="mods_market">Mod Market</span>
+					</span>
+				</a>
+				<a href="/reports/new"
+					class="px-3 py-2 rounded-xl ring-1 ring-inset ring-gray-300 dark:ring-gray-600 bg-gray-100 dark:bg-gray-700 hover:bg-red-400 dark:hover:bg-red-400 hover:text-white hover:font-bold dark:text-white transition-all duration-200">
+					<span class="flex items-center justify-center gap-2">
+						<span data-i18n="play_report">Report</span>
+					</span>
+				</a>
+			</div>
 		</div>
 
 		<!-- <div class="container">

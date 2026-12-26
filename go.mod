@@ -2,10 +2,12 @@ module github.com/cloudlink-omega/backend
 
 go 1.24.1
 
+// The upstream modules are vendored in-tree under deps/ because the backend was
+// written against newer local versions of them than anything published.
 replace (
-	github.com/cloudlink-omega/accounts => ../accounts
-	github.com/cloudlink-omega/signaling => ../signaling
-	github.com/cloudlink-omega/storage => ../storage
+	github.com/cloudlink-omega/accounts => ./deps/accounts
+	github.com/cloudlink-omega/signaling => ./deps/signaling
+	github.com/cloudlink-omega/storage => ./deps/storage
 )
 
 require (
@@ -26,7 +28,7 @@ require (
 
 require (
 	cloud.google.com/go/compute/metadata v0.7.0 // indirect
-	filippo.io/edwards25519 v1.1.0 // indirect
+	filippo.io/edwards25519 v1.1.1 // indirect
 	github.com/andybalholm/brotli v1.1.1 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/boombuler/barcode v1.0.2 // indirect
